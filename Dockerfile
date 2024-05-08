@@ -40,11 +40,11 @@ RUN git clone -b stable https://github.com/likle/cargs.git \
 
 RUN cp -r /cargs/include/* /usr/pento_c/include/
 
-COPY src/. /usr/pento_c/src/
+# COPY src/. /usr/pento_c/src/
 # RUN cp -r /cargs/src/* /usr/pento_c/src/
 
-RUN gcc -v -Og -c -shared -I/usr/pento_c/include/ /cargs/src/cargs.c -o /usr/pento_c/lib/libcargs.so
-RUN gcc -v -pg -Og -I/usr/pento_c/include/ -L/usr/pento_c/lib/ -lflint -lcargs /usr/pento_c/src/main.c -o /usr/pento_c/pento_c
+# RUN gcc -v -Og -c -shared -I/usr/pento_c/include/ /cargs/src/cargs.c -o /usr/pento_c/lib/libcargs.so
+# RUN gcc -v -pg -Og -I/usr/pento_c/include/ -L/usr/pento_c/lib/ -lflint -lcargs /usr/pento_c/src/main.c -o /usr/pento_c/pento_c
 
 ENV LD_LIBRARY_PATH="${PATH}:/usr/pento_c/lib/"
 # CMD ["./pento_c"]
