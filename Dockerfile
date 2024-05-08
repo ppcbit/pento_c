@@ -1,9 +1,13 @@
-FROM gcc:13.2.0
+FROM gcc:latest
 
 ARG CFLAGS=-Og
 
 RUN apt-get update --yes --force-yes \
     && apt-get install --yes --force-yes cmake
+
+RUN apt-get update --yes --force-yes \
+    && apt-get install --yes --force-yes gdb
+RUN echo "set auto-load safe-path /" >> /root/.gdbinit
 
 RUN wget https://gmplib.org/download/gmp/gmp-6.3.0.tar.xz \
     && tar -xf gmp-6.3.0.tar.xz && cd gmp-6.3.0 \
