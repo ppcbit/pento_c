@@ -16,6 +16,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include "maxValue.h"
+#include "makec.h"
+#include "CFSLB.h"
+#include "MomMG.h"
 
 #define min(a, b)               \
     ({                          \
@@ -69,89 +73,6 @@ typedef struct
     arb_t par_q;
 } NE_struct;
 
-int maxValue(const int arr[], const int size)
-{
-    size_t i;
-    int max_val = arr[0];
-
-    for (i = 1; i < size; ++i)
-    {
-        if (arr[i] > max_val)
-        {
-            max_val = arr[i];
-        }
-    }
-    return max_val;
-}
-
-void makec(arb_mat_t c_mat, const int r_vec[], const arb_ptr l_vec, const int p, const int prec)
-{
-
-    arb_t term_1, term_2, term_3, term_4, term_5;
-
-    arb_init(term_1);
-    arb_init(term_2);
-    arb_init(term_3);
-    arb_init(term_4);
-    arb_init(term_5);
-
-    for (int j = 0; j < p; ++j)
-    {
-        arb_fac_ui(term_1, r_vec[j] - 1, prec);
-        arb_ui_div(term_1, 1, term_1, prec);
-        arb_one(term_2);
-        for (int i = 0; i < p; ++i)
-        {
-            if (i != j)
-            {
-                arb_sub(term_3, &(l_vec[i]), &(l_vec[j]), prec);
-                arb_pow_ui(term_3, term_3, r_vec[i], prec);
-                arb_ui_div(term_3, 1, term_3, prec);
-                arb_mul(term_2, term_2, term_3, prec);
-            }
-        }
-        arb_mul(term_2, term_1, term_2, prec);
-        arb_set(arb_mat_entry(c_mat, j, r_vec[j] - 1), term_2);
-    }
-
-    for (int j = 0; j < p; ++j)
-    {
-        for (int k = 1; k < r_vec[j]; ++k)
-        {
-            arb_zero(term_5);
-            for (int i = 1; i < k + 1; ++i)
-            {
-                arb_fac_ui(term_1, r_vec[j] - k + i - 1, prec);
-                arb_fac_ui(term_4, r_vec[j] - k - 1, prec);
-                arb_div(term_1, term_1, term_4, prec);
-                arb_zero(term_3);
-                for (int h = 0; h < p; ++h)
-                {
-                    if (h != j)
-                    {
-                        arb_sub(term_2, &(l_vec[j]), &(l_vec[h]), prec);
-                        arb_pow_ui(term_2, term_2, i, prec);
-                        arb_ui_div(term_2, 1, term_2, prec);
-                        arb_mul_ui(term_2, term_2, r_vec[h], prec);
-                        arb_add(term_3, term_2, term_3, prec);
-                    }
-                }
-                arb_mul(term_1, term_3, term_1, prec);
-                arb_mul(term_1, term_1, arb_mat_entry(c_mat, j, r_vec[j] - 1 - (k - i)), prec);
-                arb_add(term_5, term_1, term_5, prec);
-            }
-            arb_div_ui(term_5, term_5, k, prec);
-            arb_set(arb_mat_entry(c_mat, j, r_vec[j] - 1 - k), term_5);
-        }
-    }
-
-    arb_clear(term_1);
-    arb_clear(term_2);
-    arb_clear(term_3);
-    arb_clear(term_4);
-    arb_clear(term_5);
-}
-
 arb_ptr createParamVec(const char *param, arb_ptr vec, int *cnt, const slong prec)
 {
     char *token, *str, *tofree;
@@ -185,99 +106,6 @@ arb_ptr createParamVec(const char *param, arb_ptr vec, int *cnt, const slong pre
     mag_clear(rad);
     free(tofree);
     return vec;
-}
-
-void CFSLB(acb_t F, const arb_ptr a_vec, const arb_ptr b_vec, const int alpha_cnt, const arb_t t,
-           const int prec)
-{
-
-    arb_t term_1, term_2, term_3;
-    acb_t term_4, term_5;
-
-    acb_set_ui(F, 1);
-
-    arb_init(term_1);
-    arb_init(term_2);
-    arb_init(term_3);
-    acb_init(term_4);
-    acb_init(term_5);
-
-    arb_neg(term_3, t);
-
-    for (int i = 0; i < alpha_cnt; ++i)
-    {
-
-        arb_add(term_1, &(a_vec[i]), &(b_vec[i]), prec);
-        arb_set(term_2, &(a_vec[i]));
-
-        acb_set_arb_arb(term_4, term_1, term_3);
-        acb_set_arb_arb(term_5, term_2, term_3);
-
-        arb_lgamma(term_1, term_1, prec);
-        arb_lgamma(term_2, term_2, prec);
-        arb_sub(term_2, term_1, term_2, prec);
-
-        acb_lgamma(term_5, term_5, prec);
-        acb_lgamma(term_4, term_4, prec);
-        acb_sub(term_5, term_5, term_4, prec);
-
-        acb_add_arb(term_5, term_5, term_2, prec);
-        acb_exp(term_5, term_5, prec);
-        acb_mul(F, F, term_5, prec);
-    }
-
-    arb_clear(term_1);
-    arb_clear(term_2);
-    arb_clear(term_3);
-    acb_clear(term_4);
-    acb_clear(term_5);
-}
-
-void MomMG(arb_t mm, const arb_ptr gamma_vec, const arb_ptr b_vec, const arb_ptr beta_vec,
-           const int h, const int gamma_cnt, const int b_cnt, const int beta_cnt, const int prec)
-{
-
-    assert(b_cnt == beta_cnt);
-    assert(gamma_cnt == b_cnt - 1);
-
-    arb_t term_1, term_2, term_3;
-
-    arb_init(term_1);
-    arb_zero(term_1);
-
-    for (int i = 0; i < gamma_cnt; ++i)
-    {
-        arb_add(term_1, term_1, &(gamma_vec[i]), prec);
-    }
-
-    arb_neg(term_1, term_1);
-    arb_add_ui(term_1, term_1, 1, prec);
-
-    arb_init(term_2);
-    arb_init(term_3);
-    arb_zero(mm);
-
-    for (int i = 0; i < b_cnt; ++i)
-    {
-        arb_add_ui(term_2, &(b_vec[i]), 1, prec);
-        arb_rising_ui(term_2, term_2, h - 1, prec);
-        if (i != b_cnt - 1)
-        {
-            arb_mul(term_2, term_2, &(gamma_vec[i]), prec);
-        }
-        else
-        {
-            arb_mul(term_2, term_2, term_1, prec);
-        }
-        arb_mul(term_2, term_2, &(b_vec[i]), prec);
-        arb_pow_ui(term_3, &(beta_vec[i]), h, prec);
-        arb_div(term_2, term_2, term_3, prec);
-        arb_add(mm, mm, term_2, prec);
-    }
-
-    arb_clear(term_1);
-    arb_clear(term_2);
-    arb_clear(term_3);
 }
 
 void MomMG_coeffs(arb_mat_t A_mat, arb_mat_t b_mat, const arb_ptr mm, const arb_ptr coeff_b_vec,
