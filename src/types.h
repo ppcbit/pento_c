@@ -1,5 +1,5 @@
-#ifndef PENTO_C_TYPES
-#define PENTO_C_TYPES
+#ifndef pento_c_types
+#define pento_c_types
 
 #include <flint/arb_types.h>
 #include <cargs.h>
