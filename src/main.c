@@ -17,11 +17,11 @@
 #include <string.h>
 #include <unistd.h>
 
-#define min(a, b)                                                                                 \
-    ({                                                                                            \
-        __typeof__(a) _a = (a);                                                                   \
-        __typeof__(b) _b = (b);                                                                   \
-        _a < _b ? _a : _b;                                                                        \
+#define min(a, b)               \
+    ({                          \
+        __typeof__(a) _a = (a); \
+        __typeof__(b) _b = (b); \
+        _a < _b ? _a : _b;      \
     })
 
 static struct cag_option options[] = {{.identifier = 'a',
@@ -45,7 +45,8 @@ static struct cag_option options[] = {{.identifier = 'a',
                                        .value_name = "",
                                        .description = ""}};
 
-typedef struct {
+typedef struct
+{
     arb_mat_t NEParams_weights;
     int *NEParams_ms;
     int NEParams_ms_length;
@@ -55,7 +56,8 @@ typedef struct {
     arb_t NEParams_aa;
 } NEParams_struct;
 
-typedef struct {
+typedef struct
+{
     arb_ptr par_a;
     arb_ptr par_b;
     int par_a_cnt;
@@ -67,19 +69,23 @@ typedef struct {
     arb_t par_q;
 } NE_struct;
 
-int maxValue(const int arr[], const int size) {
+int maxValue(const int arr[], const int size)
+{
     size_t i;
     int max_val = arr[0];
 
-    for (i = 1; i < size; ++i) {
-        if (arr[i] > max_val) {
+    for (i = 1; i < size; ++i)
+    {
+        if (arr[i] > max_val)
+        {
             max_val = arr[i];
         }
     }
     return max_val;
 }
 
-void makec(arb_mat_t c_mat, const int r_vec[], const arb_ptr l_vec, const int p, const int prec) {
+void makec(arb_mat_t c_mat, const int r_vec[], const arb_ptr l_vec, const int p, const int prec)
+{
 
     arb_t term_1, term_2, term_3, term_4, term_5;
 
@@ -89,12 +95,15 @@ void makec(arb_mat_t c_mat, const int r_vec[], const arb_ptr l_vec, const int p,
     arb_init(term_4);
     arb_init(term_5);
 
-    for (int j = 0; j < p; ++j) {
+    for (int j = 0; j < p; ++j)
+    {
         arb_fac_ui(term_1, r_vec[j] - 1, prec);
         arb_ui_div(term_1, 1, term_1, prec);
         arb_one(term_2);
-        for (int i = 0; i < p; ++i) {
-            if (i != j) {
+        for (int i = 0; i < p; ++i)
+        {
+            if (i != j)
+            {
                 arb_sub(term_3, &(l_vec[i]), &(l_vec[j]), prec);
                 arb_pow_ui(term_3, term_3, r_vec[i], prec);
                 arb_ui_div(term_3, 1, term_3, prec);
@@ -105,16 +114,21 @@ void makec(arb_mat_t c_mat, const int r_vec[], const arb_ptr l_vec, const int p,
         arb_set(arb_mat_entry(c_mat, j, r_vec[j] - 1), term_2);
     }
 
-    for (int j = 0; j < p; ++j) {
-        for (int k = 1; k < r_vec[j]; ++k) {
+    for (int j = 0; j < p; ++j)
+    {
+        for (int k = 1; k < r_vec[j]; ++k)
+        {
             arb_zero(term_5);
-            for (int i = 1; i < k + 1; ++i) {
+            for (int i = 1; i < k + 1; ++i)
+            {
                 arb_fac_ui(term_1, r_vec[j] - k + i - 1, prec);
                 arb_fac_ui(term_4, r_vec[j] - k - 1, prec);
                 arb_div(term_1, term_1, term_4, prec);
                 arb_zero(term_3);
-                for (int h = 0; h < p; ++h) {
-                    if (h != j) {
+                for (int h = 0; h < p; ++h)
+                {
+                    if (h != j)
+                    {
                         arb_sub(term_2, &(l_vec[j]), &(l_vec[h]), prec);
                         arb_pow_ui(term_2, term_2, i, prec);
                         arb_ui_div(term_2, 1, term_2, prec);
@@ -138,7 +152,8 @@ void makec(arb_mat_t c_mat, const int r_vec[], const arb_ptr l_vec, const int p,
     arb_clear(term_5);
 }
 
-arb_ptr createParamVec(const char *param, arb_ptr vec, int *cnt, const slong prec) {
+arb_ptr createParamVec(const char *param, arb_ptr vec, int *cnt, const slong prec)
+{
     char *token, *str, *tofree;
     arb_t tmp;
     mag_t rad;
@@ -147,7 +162,8 @@ arb_ptr createParamVec(const char *param, arb_ptr vec, int *cnt, const slong pre
     tofree = str = strdup(param); // We own str's memory now.
     char *cch = strchr(str, ',');
 
-    while (cch != NULL) {
+    while (cch != NULL)
+    {
         *cnt = (*cnt) + 1;
         cch = strchr(cch + 1, ',');
     }
@@ -157,7 +173,8 @@ arb_ptr createParamVec(const char *param, arb_ptr vec, int *cnt, const slong pre
     mag_zero(rad);
     vec = _arb_vec_init((*cnt));
 
-    while ((token = strsep(&str, ","))) {
+    while ((token = strsep(&str, ",")))
+    {
         arb_set_str(tmp, token, prec);
         arb_set(&(vec[i]), tmp);
         mag_set(arb_radref(&(vec[i])), rad);
@@ -171,7 +188,8 @@ arb_ptr createParamVec(const char *param, arb_ptr vec, int *cnt, const slong pre
 }
 
 void CFSLB(acb_t F, const arb_ptr a_vec, const arb_ptr b_vec, const int alpha_cnt, const arb_t t,
-           const int prec) {
+           const int prec)
+{
 
     arb_t term_1, term_2, term_3;
     acb_t term_4, term_5;
@@ -186,7 +204,8 @@ void CFSLB(acb_t F, const arb_ptr a_vec, const arb_ptr b_vec, const int alpha_cn
 
     arb_neg(term_3, t);
 
-    for (int i = 0; i < alpha_cnt; ++i) {
+    for (int i = 0; i < alpha_cnt; ++i)
+    {
 
         arb_add(term_1, &(a_vec[i]), &(b_vec[i]), prec);
         arb_set(term_2, &(a_vec[i]));
@@ -215,7 +234,8 @@ void CFSLB(acb_t F, const arb_ptr a_vec, const arb_ptr b_vec, const int alpha_cn
 }
 
 void MomMG(arb_t mm, const arb_ptr gamma_vec, const arb_ptr b_vec, const arb_ptr beta_vec,
-           const int h, const int gamma_cnt, const int b_cnt, const int beta_cnt, const int prec) {
+           const int h, const int gamma_cnt, const int b_cnt, const int beta_cnt, const int prec)
+{
 
     assert(b_cnt == beta_cnt);
     assert(gamma_cnt == b_cnt - 1);
@@ -225,7 +245,8 @@ void MomMG(arb_t mm, const arb_ptr gamma_vec, const arb_ptr b_vec, const arb_ptr
     arb_init(term_1);
     arb_zero(term_1);
 
-    for (int i = 0; i < gamma_cnt; ++i) {
+    for (int i = 0; i < gamma_cnt; ++i)
+    {
         arb_add(term_1, term_1, &(gamma_vec[i]), prec);
     }
 
@@ -236,12 +257,16 @@ void MomMG(arb_t mm, const arb_ptr gamma_vec, const arb_ptr b_vec, const arb_ptr
     arb_init(term_3);
     arb_zero(mm);
 
-    for (int i = 0; i < b_cnt; ++i) {
+    for (int i = 0; i < b_cnt; ++i)
+    {
         arb_add_ui(term_2, &(b_vec[i]), 1, prec);
         arb_rising_ui(term_2, term_2, h - 1, prec);
-        if (i != b_cnt - 1) {
+        if (i != b_cnt - 1)
+        {
             arb_mul(term_2, term_2, &(gamma_vec[i]), prec);
-        } else {
+        }
+        else
+        {
             arb_mul(term_2, term_2, term_1, prec);
         }
         arb_mul(term_2, term_2, &(b_vec[i]), prec);
@@ -257,7 +282,8 @@ void MomMG(arb_t mm, const arb_ptr gamma_vec, const arb_ptr b_vec, const arb_ptr
 
 void MomMG_coeffs(arb_mat_t A_mat, arb_mat_t b_mat, const arb_ptr mm, const arb_ptr coeff_b_vec,
                   const arb_ptr coeff_beta_vec, const int nm, const int coeff_gamma_cnt,
-                  const int coeff_b_cnt, const int coeff_beta_cnt, const int prec) {
+                  const int coeff_b_cnt, const int coeff_beta_cnt, const int prec)
+{
 
     assert(coeff_b_cnt == nm + 1);
     assert(coeff_b_cnt == coeff_beta_cnt);
@@ -268,7 +294,8 @@ void MomMG_coeffs(arb_mat_t A_mat, arb_mat_t b_mat, const arb_ptr mm, const arb_
 
     h_vec = malloc(nm * sizeof(int));
 
-    for (int i = 0; i < nm; ++i) {
+    for (int i = 0; i < nm; ++i)
+    {
         h_vec[i] = i + 1;
     }
 
@@ -276,8 +303,10 @@ void MomMG_coeffs(arb_mat_t A_mat, arb_mat_t b_mat, const arb_ptr mm, const arb_
     arb_init(term_3);
     arb_mat_zero(A_mat);
 
-    for (int j = 0; j < nm; ++j) {
-        for (int i = 0; i < coeff_gamma_cnt; ++i) {
+    for (int j = 0; j < nm; ++j)
+    {
+        for (int i = 0; i < coeff_gamma_cnt; ++i)
+        {
 
             /* Pochhammer[1+b, -1+h]*/
             arb_add_ui(term_2, &(coeff_b_vec[i]), 1, prec);
@@ -294,8 +323,10 @@ void MomMG_coeffs(arb_mat_t A_mat, arb_mat_t b_mat, const arb_ptr mm, const arb_
         }
     }
 
-    for (int j = 0; j < nm; ++j) {
-        for (int i = 0; i < coeff_gamma_cnt; ++i) {
+    for (int j = 0; j < nm; ++j)
+    {
+        for (int i = 0; i < coeff_gamma_cnt; ++i)
+        {
 
             /* Pochhammer[1+b, -1+h]*/
             arb_add_ui(term_2, &(coeff_b_vec[coeff_gamma_cnt]), 1, prec);
@@ -319,7 +350,8 @@ void MomMG_coeffs(arb_mat_t A_mat, arb_mat_t b_mat, const arb_ptr mm, const arb_
 }
 
 void Der(arb_ptr mm, const arb_ptr a_vec, const arb_ptr b_vec, const int alpha_cnt, const int nd,
-         const int prec1, const int prec2) {
+         const int prec1, const int prec2)
+{
 
     arb_t tt, tmp, tmp2, tmp3;
     acb_t tmp5, tmp6;
@@ -344,14 +376,16 @@ void Der(arb_ptr mm, const arb_ptr a_vec, const arb_ptr b_vec, const int alpha_c
 
     arb_mul_ui(tmp2, tt, 2, prec2);
     arb_div_ui(tmp2, tmp2, nd, prec2);
-    for (int i = 0; i < nd + 1; ++i) {
+    for (int i = 0; i < nd + 1; ++i)
+    {
         arb_mul_ui(tmp3, tmp2, i, prec2);
         arb_add(tmp3, tmp, tmp3, prec2);
         arb_set(&(tt_vec[i]), tmp3);
     }
 
     yy = _acb_vec_init(nd + 1);
-    for (int i = 0; i < nd + 1; ++i) {
+    for (int i = 0; i < nd + 1; ++i)
+    {
         CFSLB(&(yy[i]), a_vec, b_vec, alpha_cnt, &(tt_vec[i]), prec2);
     }
 
@@ -359,11 +393,16 @@ void Der(arb_ptr mm, const arb_ptr a_vec, const arb_ptr b_vec, const int alpha_c
     acb_init(tmp5);
     acb_init(tmp6);
 
-    for (int i = 0; i < nd; ++i) {
-        for (int j = 0; j < nd - i; ++j) {
-            if (i == 0) {
+    for (int i = 0; i < nd; ++i)
+    {
+        for (int j = 0; j < nd - i; ++j)
+        {
+            if (i == 0)
+            {
                 acb_sub(&(tmp4[j]), &(yy[j + 1]), &(yy[j]), prec2);
-            } else {
+            }
+            else
+            {
                 acb_sub(&(tmp4[j]), &(tmp4[j + 1]), &(tmp4[j]), prec2);
             }
             acb_div_ui(&(tmp4[j]), &(tmp4[j]), 2, prec2);
@@ -371,14 +410,17 @@ void Der(arb_ptr mm, const arb_ptr a_vec, const arb_ptr b_vec, const int alpha_c
             acb_mul_ui(&(tmp4[j]), &(tmp4[j]), nd, prec2);
         }
         int ll = nd - i;
-        if ((ll % 2) == 0) {
+        if ((ll % 2) == 0)
+        {
             acb_add(tmp5, &(tmp4[(ll / 2) - 1]), &(tmp4[(ll / 2)]), prec2);
             acb_div_ui(tmp5, tmp5, 2, prec2);
             acb_onei(tmp6);
             acb_pow_si(tmp6, tmp6, -(i + 1), prec2);
             acb_mul(tmp5, tmp5, tmp6, prec2);
             arb_set(&(mm[i]), acb_realref(tmp5));
-        } else {
+        }
+        else
+        {
             acb_onei(tmp6);
             acb_pow_si(tmp6, tmp6, i - 1, prec2);
             acb_mul(tmp6, &(tmp4[((ll + 1) / 2) - 1]), tmp6, prec2);
@@ -400,19 +442,22 @@ void Der(arb_ptr mm, const arb_ptr a_vec, const arb_ptr b_vec, const int alpha_c
 }
 
 void aaexpr(arb_t aa, const arb_ptr aj, const arb_ptr bj, const arb_ptr bjs, const int *mj,
-            const arb_ptr mm, const int i, const int cnt, const int prec) {
+            const arb_ptr mm, const int i, const int cnt, const int prec)
+{
 
     arb_t tmp, tmp2, tmp3;
     arb_init(tmp);
     arb_init(tmp2);
     arb_init(tmp3);
 
-    switch (i) {
+    switch (i)
+    {
     case 1:
 
         arb_add(aa, &(aj[0]), &(bjs[0]), prec);
 
-        for (int j = 1; j < cnt; ++j) {
+        for (int j = 1; j < cnt; ++j)
+        {
             arb_add(tmp, &(aj[j]), &(bjs[j]), prec);
             arb_min(aa, aa, tmp, prec);
         }
@@ -423,7 +468,8 @@ void aaexpr(arb_t aa, const arb_ptr aj, const arb_ptr bj, const arb_ptr bjs, con
 
         arb_zero(aa);
 
-        for (int j = 0; j < cnt; ++j) {
+        for (int j = 0; j < cnt; ++j)
+        {
             arb_add(tmp, &(aj[j]), &(bjs[j]), prec);
             arb_add(aa, aa, tmp, prec);
         }
@@ -437,7 +483,8 @@ void aaexpr(arb_t aa, const arb_ptr aj, const arb_ptr bj, const arb_ptr bjs, con
         arb_zero(aa);
         arb_zero(tmp3);
 
-        for (int j = 0; j < cnt; ++j) {
+        for (int j = 0; j < cnt; ++j)
+        {
             arb_sub(tmp, &(bj[j]), &(bjs[j]), prec);
             arb_add(tmp2, &(aj[j]), &(bjs[j]), prec);
             arb_mul(tmp2, tmp, tmp2, prec);
@@ -454,7 +501,8 @@ void aaexpr(arb_t aa, const arb_ptr aj, const arb_ptr bj, const arb_ptr bjs, con
         arb_zero(aa);
         arb_zero(tmp3);
 
-        for (int j = 0; j < cnt; ++j) {
+        for (int j = 0; j < cnt; ++j)
+        {
             arb_add(tmp2, &(aj[j]), &(bjs[j]), prec);
             arb_mul_ui(tmp2, tmp2, mj[j], prec);
             arb_add(aa, aa, tmp2, prec);
@@ -470,7 +518,8 @@ void aaexpr(arb_t aa, const arb_ptr aj, const arb_ptr bj, const arb_ptr bjs, con
         arb_zero(aa);
         arb_zero(tmp3);
 
-        for (int j = 0; j < cnt; ++j) {
+        for (int j = 0; j < cnt; ++j)
+        {
             arb_sub(tmp, &(bj[j]), &(bjs[j]), prec);
             arb_mul_ui(tmp, tmp, mj[j], prec);
             arb_add(tmp2, &(aj[j]), &(bjs[j]), prec);
@@ -503,7 +552,8 @@ void aaexpr(arb_t aa, const arb_ptr aj, const arb_ptr bj, const arb_ptr bjs, con
 }
 
 void NSolve(arb_mat_t x_mat, const arb_mat_t A_mat, const arb_mat_t b_mat, const int nrows,
-            const int ncols, const int prec) {
+            const int ncols, const int prec)
+{
 
     assert(nrows == ncols);
 
@@ -512,16 +562,19 @@ void NSolve(arb_mat_t x_mat, const arb_mat_t A_mat, const arb_mat_t b_mat, const
 
 void NEParams(NEParams_struct *params, const arb_ptr alpha_vec, const arb_ptr beta_vec,
               const int alpha_cnt, const int nm, const int aexpr, const int prec, const int prec1,
-              const int prec2) {
+              const int prec2)
+{
 
     assert((aexpr >= 1) & (aexpr <= 6));
 
-    typedef struct {
+    typedef struct
+    {
         arb_mat_t res;
         int m;
     } res_struct;
 
-    typedef struct {
+    typedef struct
+    {
         arb_t ajl_a;
         int ajl_m;
     } ajl_struct;
@@ -554,7 +607,8 @@ void NEParams(NEParams_struct *params, const arb_ptr alpha_vec, const arb_ptr be
     arb_mat_init(res, alpha_cnt, 2);
 
     ajl_length = 0;
-    for (int i = 0; i < alpha_cnt; ++i) {
+    for (int i = 0; i < alpha_cnt; ++i)
+    {
         arb_set(arb_mat_entry(res, i, 0), &(alpha_vec[i]));
         arb_set(arb_mat_entry(res, i, 1), &(beta_vec[i]));
         arb_floor(&(bs[i]), &(beta_vec[i]), prec2);
@@ -565,9 +619,11 @@ void NEParams(NEParams_struct *params, const arb_ptr alpha_vec, const arb_ptr be
     ajl = _arb_vec_init(ajl_length);
 
     int loop = 0;
-    for (int i = 0; i < alpha_cnt; ++i) {
+    for (int i = 0; i < alpha_cnt; ++i)
+    {
         arb_get_unique_fmpz(tmp, &(bs[i]));
-        for (int j = 0; j < (int)fmpz_get_ui(tmp); ++j) {
+        for (int j = 0; j < (int)fmpz_get_ui(tmp); ++j)
+        {
             arb_add_ui(tmp2, &(alpha_vec[i]), j, prec2);
             arb_set(&(ajl[loop]), tmp2);
             loop++;
@@ -577,8 +633,10 @@ void NEParams(NEParams_struct *params, const arb_ptr alpha_vec, const arb_ptr be
     res_struct_vec = malloc(alpha_cnt * sizeof(res_struct));
 
     res_struct_vec_index = 0;
-    for (int i = 0; i < alpha_cnt; ++i) {
-        if (i == 0) {
+    for (int i = 0; i < alpha_cnt; ++i)
+    {
+        if (i == 0)
+        {
             arb_mat_init(res_struct_vec[res_struct_vec_index].res, 1, 2);
             arb_set(arb_mat_entry(res_struct_vec[res_struct_vec_index].res, 0, 0),
                     arb_mat_entry(res, i, 0));
@@ -586,18 +644,23 @@ void NEParams(NEParams_struct *params, const arb_ptr alpha_vec, const arb_ptr be
                     arb_mat_entry(res, i, 1));
             res_struct_vec[res_struct_vec_index].m = 1;
             res_struct_vec_index++;
-        } else {
+        }
+        else
+        {
             res_struct_vec_matches_flag = 0;
-            for (int j = 0; j < res_struct_vec_index; ++j) {
+            for (int j = 0; j < res_struct_vec_index; ++j)
+            {
                 if ((arf_equal(arb_midref(arb_mat_entry(res, i, 0)),
                                arb_midref(arb_mat_entry(res_struct_vec[j].res, 0, 0)))) &
                     (arf_equal(arb_midref(arb_mat_entry(res, i, 1)),
-                               arb_midref(arb_mat_entry(res_struct_vec[j].res, 0, 1))))) {
+                               arb_midref(arb_mat_entry(res_struct_vec[j].res, 0, 1)))))
+                {
                     res_struct_vec[j].m++;
                     res_struct_vec_matches_flag = 1;
                 }
             }
-            if (res_struct_vec_matches_flag == 0) {
+            if (res_struct_vec_matches_flag == 0)
+            {
                 arb_mat_init(res_struct_vec[res_struct_vec_index].res, 1, 2);
                 arb_set(arb_mat_entry(res_struct_vec[res_struct_vec_index].res, 0, 0),
                         arb_mat_entry(res, i, 0));
@@ -612,21 +675,28 @@ void NEParams(NEParams_struct *params, const arb_ptr alpha_vec, const arb_ptr be
     ajl_struct_vec = malloc(ajl_length * sizeof(ajl_struct));
 
     ajl_struct_vec_index = 0;
-    for (int i = 0; i < ajl_length; ++i) {
-        if (i == 0) {
+    for (int i = 0; i < ajl_length; ++i)
+    {
+        if (i == 0)
+        {
             arb_init(ajl_struct_vec[ajl_struct_vec_index].ajl_a);
             arb_set(ajl_struct_vec[ajl_struct_vec_index].ajl_a, &(ajl[i]));
             ajl_struct_vec[ajl_struct_vec_index].ajl_m = 1;
             ajl_struct_vec_index++;
-        } else {
+        }
+        else
+        {
             ajl_struct_vec_matches_flag = 0;
-            for (int j = 0; j < ajl_struct_vec_index; ++j) {
-                if ((arf_equal(arb_midref(&(ajl[i])), arb_midref(ajl_struct_vec[j].ajl_a)))) {
+            for (int j = 0; j < ajl_struct_vec_index; ++j)
+            {
+                if ((arf_equal(arb_midref(&(ajl[i])), arb_midref(ajl_struct_vec[j].ajl_a))))
+                {
                     ajl_struct_vec[j].ajl_m++;
                     ajl_struct_vec_matches_flag = 1;
                 }
             }
-            if (ajl_struct_vec_matches_flag == 0) {
+            if (ajl_struct_vec_matches_flag == 0)
+            {
                 arb_init(ajl_struct_vec[ajl_struct_vec_index].ajl_a);
                 arb_set(ajl_struct_vec[ajl_struct_vec_index].ajl_a, &(ajl[i]));
                 ajl_struct_vec[ajl_struct_vec_index].ajl_m = 1;
@@ -640,7 +710,8 @@ void NEParams(NEParams_struct *params, const arb_ptr alpha_vec, const arb_ptr be
     bjs = _arb_vec_init(res_struct_vec_index);
     mj = malloc(res_struct_vec_index * sizeof(int));
 
-    for (int i = 0; i < res_struct_vec_index; ++i) {
+    for (int i = 0; i < res_struct_vec_index; ++i)
+    {
         arb_set(&(aj[i]), arb_mat_entry(res_struct_vec[i].res, 0, 0));
         arb_set(&(bj[i]), arb_mat_entry(res_struct_vec[i].res, 0, 1));
         mj[i] = res_struct_vec[i].m;
@@ -650,7 +721,8 @@ void NEParams(NEParams_struct *params, const arb_ptr alpha_vec, const arb_ptr be
     as = _arb_vec_init(ajl_struct_vec_index);
     ms = malloc(ajl_struct_vec_index * sizeof(int));
 
-    for (int i = 0; i < ajl_struct_vec_index; ++i) {
+    for (int i = 0; i < ajl_struct_vec_index; ++i)
+    {
         arb_set(&(as[i]), ajl_struct_vec[i].ajl_a);
         ms[i] = ajl_struct_vec[i].ajl_m;
     }
@@ -663,7 +735,8 @@ void NEParams(NEParams_struct *params, const arb_ptr alpha_vec, const arb_ptr be
     a_tmp = _arb_vec_init(alpha_cnt);
     b_tmp = _arb_vec_init(alpha_cnt);
 
-    for (int i = 0; i < alpha_cnt; ++i) {
+    for (int i = 0; i < alpha_cnt; ++i)
+    {
         arb_add(tmp2, &(alpha_vec[i]), &(bs[i]), prec2);
         arb_set(&(a_tmp[i]), tmp2);
         arb_sub(tmp2, &(beta_vec[i]), &(bs[i]), prec2);
@@ -676,7 +749,8 @@ void NEParams(NEParams_struct *params, const arb_ptr alpha_vec, const arb_ptr be
     arb_init(r);
     arb_zero(r);
 
-    for (int i = 0; i < alpha_cnt; ++i) {
+    for (int i = 0; i < alpha_cnt; ++i)
+    {
         arb_sub(tmp2, &(beta_vec[i]), &(bs[i]), prec2);
         arb_add(r, r, tmp2, prec2);
     }
@@ -687,9 +761,12 @@ void NEParams(NEParams_struct *params, const arb_ptr alpha_vec, const arb_ptr be
     arb_init(aa);
 
     int i = 0;
-    if (nm > 3) {
+    if (nm > 3)
+    {
         i = aexpr;
-    } else {
+    }
+    else
+    {
         i = min(6, aexpr);
     }
 
@@ -703,7 +780,8 @@ void NEParams(NEParams_struct *params, const arb_ptr alpha_vec, const arb_ptr be
     int coeff_b_cnt = nm + 1;
     coeff_b_vec = _arb_vec_init(coeff_b_cnt);
 
-    for (int i = 0; i < coeff_b_cnt; ++i) {
+    for (int i = 0; i < coeff_b_cnt; ++i)
+    {
         arb_add_ui(tmp2, r, i, prec2);
         arb_set(&(coeff_b_vec[i]), tmp2);
     }
@@ -711,7 +789,8 @@ void NEParams(NEParams_struct *params, const arb_ptr alpha_vec, const arb_ptr be
     int coeff_beta_cnt = nm + 1;
     coeff_beta_vec = _arb_vec_init(coeff_beta_cnt);
 
-    for (int i = 0; i < coeff_beta_cnt; ++i) {
+    for (int i = 0; i < coeff_beta_cnt; ++i)
+    {
         arb_set(&(coeff_beta_vec[i]), aa);
     }
 
@@ -729,11 +808,13 @@ void NEParams(NEParams_struct *params, const arb_ptr alpha_vec, const arb_ptr be
     meminfo_t meminfo;
     get_memory_usage(meminfo);
 
-    for (int i = 0; i < ajl_struct_vec_index; ++i) {
+    for (int i = 0; i < ajl_struct_vec_index; ++i)
+    {
         arb_clear(ajl_struct_vec[i].ajl_a);
     }
 
-    for (int i = 0; i < res_struct_vec_index; ++i) {
+    for (int i = 0; i < res_struct_vec_index; ++i)
+    {
         arb_mat_clear(res_struct_vec[i].res);
     }
 
@@ -761,7 +842,8 @@ void NEParams(NEParams_struct *params, const arb_ptr alpha_vec, const arb_ptr be
 }
 
 void GNIGpdf(arb_t GNIGpdfval, const int *r, const int r_cnt, const arb_t bb, const arb_ptr l,
-             const arb_t aa, const arb_t w, const int prec) {
+             const arb_t aa, const arb_t w, const int prec)
+{
 
     arb_mat_t c_mat;
     arb_t term_1, term_2, term_3, term_4, term_5, term_6, term_7, term_8;
@@ -782,7 +864,8 @@ void GNIGpdf(arb_t GNIGpdfval, const int *r, const int r_cnt, const arb_t bb, co
 
     arb_one(term_1);
 
-    for (int j = 0; j < r_cnt; ++j) {
+    for (int j = 0; j < r_cnt; ++j)
+    {
         arb_pow_ui(term_2, &(l[j]), r[j], prec);
         arb_mul(term_1, term_1, term_2, prec);
     }
@@ -792,12 +875,14 @@ void GNIGpdf(arb_t GNIGpdfval, const int *r, const int r_cnt, const arb_t bb, co
 
     arb_zero(term_2);
 
-    for (int j = 0; j < r_cnt; ++j) {
+    for (int j = 0; j < r_cnt; ++j)
+    {
         arb_neg(term_3, &(l[j]));
         arb_mul(term_3, term_3, w, prec);
         arb_exp(term_3, term_3, prec); /* Exp[-ll[[j]]*w] */
         arb_zero(term_7);
-        for (int k = 0; k < r[j]; ++k) {
+        for (int k = 0; k < r[j]; ++k)
+        {
             arb_fac_ui(term_4, k, prec);
             arb_add_ui(term_5, bb, k + 1, prec);
             arb_rgamma(term_6, term_5, prec);
@@ -833,7 +918,8 @@ void GNIGpdf(arb_t GNIGpdfval, const int *r, const int r_cnt, const arb_t bb, co
 }
 
 void NEpdfW(arb_t NEpdfWval, const arb_ptr a, const arb_ptr b, int a_cnt, const arb_t w,
-            const int nm, const int aexpr, const int prec, const int prec1, const int prec2) {
+            const int nm, const int aexpr, const int prec, const int prec1, const int prec2)
+{
 
     arb_mat_t NEParams_weights;
     int *NEParams_ms;
@@ -857,7 +943,8 @@ void NEpdfW(arb_t NEpdfWval, const arb_ptr a, const arb_ptr b, int a_cnt, const 
 
     arb_zero(term_1);
 
-    for (int j = 0; j < nm; ++j) {
+    for (int j = 0; j < nm; ++j)
+    {
 
         arb_add_ui(bb, params.NEParams_r, j, prec);
         GNIGpdf(&(GNIGpdfvals[j]), params.NEParams_ms, params.NEParams_ms_length, bb,
@@ -869,7 +956,8 @@ void NEpdfW(arb_t NEpdfWval, const arb_ptr a, const arb_ptr b, int a_cnt, const 
 
     arb_zero(term_2);
 
-    for (int j = 0; j < params.NEParams_weights->r; ++j) {
+    for (int j = 0; j < params.NEParams_weights->r; ++j)
+    {
         arb_add(term_2, term_2, arb_mat_entry(params.NEParams_weights, j, 0), prec);
     }
 
@@ -897,7 +985,8 @@ void NEpdfW(arb_t NEpdfWval, const arb_ptr a, const arb_ptr b, int a_cnt, const 
 }
 
 void NEpdfZ(arb_t NEpdfZval, const arb_ptr a, const arb_ptr b, int a_cnt, const arb_t z,
-            const int nm, const int aexpr, const int prec, const int prec1, const int prec2) {
+            const int nm, const int aexpr, const int prec, const int prec1, const int prec2)
+{
 
     arb_mat_t NEParams_weights;
     int *NEParams_ms;
@@ -924,7 +1013,8 @@ void NEpdfZ(arb_t NEpdfZval, const arb_ptr a, const arb_ptr b, int a_cnt, const 
     arb_log(w, z, prec);
     arb_neg(w, w);
 
-    for (int j = 0; j < nm; ++j) {
+    for (int j = 0; j < nm; ++j)
+    {
 
         arb_add_ui(bb, params.NEParams_r, j, prec);
         GNIGpdf(&(GNIGpdfvals[j]), params.NEParams_ms, params.NEParams_ms_length, bb,
@@ -936,7 +1026,8 @@ void NEpdfZ(arb_t NEpdfZval, const arb_ptr a, const arb_ptr b, int a_cnt, const 
 
     arb_zero(term_2);
 
-    for (int j = 0; j < params.NEParams_weights->r; ++j) {
+    for (int j = 0; j < params.NEParams_weights->r; ++j)
+    {
         arb_add(term_2, term_2, arb_mat_entry(params.NEParams_weights, j, 0), prec);
     }
 
@@ -967,7 +1058,8 @@ void NEpdfZ(arb_t NEpdfZval, const arb_ptr a, const arb_ptr b, int a_cnt, const 
 }
 
 void GNIGcdf(arb_t GNIGcdfval, const int *r, const int r_cnt, const arb_t bb, const arb_ptr l,
-             const arb_t aa, const arb_t w, const int prec) {
+             const arb_t aa, const arb_t w, const int prec)
+{
 
     arb_mat_t c_mat;
     arb_t term_1, term_2, term_3, term_4, term_5, term_6, term_7, term_8, term_9, term_10, term_11,
@@ -1011,7 +1103,8 @@ void GNIGcdf(arb_t GNIGcdfval, const int *r, const int r_cnt, const arb_t bb, co
 
     arb_one(term_1);
 
-    for (int j = 0; j < r_cnt; ++j) {
+    for (int j = 0; j < r_cnt; ++j)
+    {
         arb_pow_ui(term_3, &(l[j]), r[j], prec);
         arb_mul(term_1, term_1, term_3, prec);
     }
@@ -1021,18 +1114,21 @@ void GNIGcdf(arb_t GNIGcdfval, const int *r, const int r_cnt, const arb_t bb, co
 
     arb_zero(term_10);
 
-    for (int j = 0; j < r_cnt; ++j) {
+    for (int j = 0; j < r_cnt; ++j)
+    {
         arb_neg(term_5, &(l[j]));
         arb_mul(term_5, term_5, w, prec);
         arb_exp(term_5, term_5, prec); /* Exp[-ll[[j]]*w] */
         arb_zero(term_9);
-        for (int k = 0; k < r[j]; ++k) {
+        for (int k = 0; k < r[j]; ++k)
+        {
             arb_pow_ui(term_3, &(l[j]), k + 1, prec);
             arb_div(term_3, arb_mat_entry(c_mat, j, k), term_3, prec);
             arb_fac_ui(term_12, k, prec);
             arb_mul(term_3, term_3, term_12, prec); /* c[[j]][[k]]/ll[[j]]^k*(k - 1)! */
             arb_zero(term_8);
-            for (int i = 0; i < k + 1; ++i) {
+            for (int i = 0; i < k + 1; ++i)
+            {
                 arb_add_ui(term_4, bb, i, prec);
                 arb_pow(term_4, w, term_4, prec);
                 arb_pow_ui(term_11, &(l[j]), i, prec);
@@ -1074,7 +1170,8 @@ void GNIGcdf(arb_t GNIGcdfval, const int *r, const int r_cnt, const arb_t bb, co
 }
 
 void NEcdfW(arb_t NEcdfWval, const arb_ptr a, const arb_ptr b, int a_cnt, const arb_t w,
-            const int nm, const int aexpr, const int prec, const int prec1, const int prec2) {
+            const int nm, const int aexpr, const int prec, const int prec1, const int prec2)
+{
 
     arb_mat_t NEParams_weights;
     int *NEParams_ms;
@@ -1098,7 +1195,8 @@ void NEcdfW(arb_t NEcdfWval, const arb_ptr a, const arb_ptr b, int a_cnt, const 
 
     arb_zero(term_1);
 
-    for (int j = 0; j < nm; ++j) {
+    for (int j = 0; j < nm; ++j)
+    {
 
         arb_add_ui(bb, params.NEParams_r, j, prec);
         GNIGcdf(&(GNIGcdfvals[j]), params.NEParams_ms, params.NEParams_ms_length, bb,
@@ -1110,7 +1208,8 @@ void NEcdfW(arb_t NEcdfWval, const arb_ptr a, const arb_ptr b, int a_cnt, const 
 
     arb_zero(term_2);
 
-    for (int j = 0; j < params.NEParams_weights->r; ++j) {
+    for (int j = 0; j < params.NEParams_weights->r; ++j)
+    {
         arb_add(term_2, term_2, arb_mat_entry(params.NEParams_weights, j, 0), prec);
     }
 
@@ -1138,7 +1237,8 @@ void NEcdfW(arb_t NEcdfWval, const arb_ptr a, const arb_ptr b, int a_cnt, const 
 }
 
 void NEcdfZ(arb_t NEcdfZval, const arb_ptr a, const arb_ptr b, int a_cnt, const arb_t z,
-            const int nm, const int aexpr, const int prec, const int prec1, const int prec2) {
+            const int nm, const int aexpr, const int prec, const int prec1, const int prec2)
+{
 
     arb_mat_t NEParams_weights;
     int *NEParams_ms;
@@ -1165,7 +1265,8 @@ void NEcdfZ(arb_t NEcdfZval, const arb_ptr a, const arb_ptr b, int a_cnt, const 
     arb_log(w, z, prec);
     arb_neg(w, w);
 
-    for (int j = 0; j < nm; ++j) {
+    for (int j = 0; j < nm; ++j)
+    {
 
         arb_add_ui(bb, params.NEParams_r, j, prec);
         GNIGcdf(&(GNIGcdfvals[j]), params.NEParams_ms, params.NEParams_ms_length, bb,
@@ -1177,7 +1278,8 @@ void NEcdfZ(arb_t NEcdfZval, const arb_ptr a, const arb_ptr b, int a_cnt, const 
 
     arb_zero(term_2);
 
-    for (int j = 0; j < params.NEParams_weights->r; ++j) {
+    for (int j = 0; j < params.NEParams_weights->r; ++j)
+    {
         arb_add(term_2, term_2, arb_mat_entry(params.NEParams_weights, j, 0), prec);
     }
 
@@ -1207,23 +1309,30 @@ void NEcdfZ(arb_t NEcdfZval, const arb_ptr a, const arb_ptr b, int a_cnt, const 
     arb_clear(w);
 }
 
-int NEcdfZbisect(arb_ptr out, const arb_t inp, void *params, slong order, slong prec) {
+int NEcdfZbisect(arb_ptr out, const arb_t inp, void *params, slong order, slong prec)
+{
 
     NE_struct *par = params;
     arb_t q;
     arb_init(q);
 
-    if (order == 1) {
-        if (arb_is_zero(inp)) {
+    if (order == 1)
+    {
+        if (arb_is_zero(inp))
+        {
             arb_one(&(out[0]));
             arb_neg(&(out[0]), &(out[0]));
-        } else {
+        }
+        else
+        {
             NEcdfZ(&(out[0]), par->par_a, par->par_b, par->par_a_cnt, inp, par->par_nm,
                    par->par_aexpr, par->par_prec, par->par_prec1, par->par_prec2);
             arb_neg(q, par->par_q);
             arb_add(&(out[0]), &(out[0]), q, prec);
         }
-    } else {
+    }
+    else
+    {
         printf("Not Implemented !");
         exit(0);
     }
@@ -1232,7 +1341,8 @@ int NEcdfZbisect(arb_ptr out, const arb_t inp, void *params, slong order, slong 
     return 0;
 }
 
-int main(int argc, char **argv) {
+int main(int argc, char **argv)
+{
 
     cag_option_context context;
     const char *avalue = NULL, *bvalue = NULL, *xvalue = NULL, *gammavalue = NULL;
@@ -1249,8 +1359,10 @@ int main(int argc, char **argv) {
 
     cag_option_init(&context, options, CAG_ARRAY_SIZE(options), argc, argv);
 
-    while (cag_option_fetch(&context)) {
-        switch (cag_option_get_identifier(&context)) {
+    while (cag_option_fetch(&context))
+    {
+        switch (cag_option_get_identifier(&context))
+        {
         case 'a':
             avalue = cag_option_get_value(&context);
             alpha_vec = createParamVec(avalue, alpha_vec, &alpha_cnt, prec);
@@ -1296,7 +1408,8 @@ int main(int argc, char **argv) {
     b_vec = _arb_vec_init(b_cnt);
     /* _arb_vec_set(b_vec, beta_vec, b_cnt); */
 
-    for (int i = 0; i < b_cnt; ++i) {
+    for (int i = 0; i < b_cnt; ++i)
+    {
         arb_add_ui(&(b_vec[i]), &(beta_vec[i]), 1, 1500);
     }
 
