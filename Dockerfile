@@ -9,6 +9,9 @@ RUN apt-get update --yes --force-yes \
     && apt-get install --yes --force-yes gdb
 RUN echo "set auto-load safe-path /" >> /root/.gdbinit
 
+RUN apt-get update --yes --force-yes \
+    && apt-get install --yes --force-yes meson ninja-build
+
 RUN wget https://gmplib.org/download/gmp/gmp-6.3.0.tar.xz \
     && tar -xf gmp-6.3.0.tar.xz && cd gmp-6.3.0 \
     && ./configure --prefix=/usr/pento_c/ \
