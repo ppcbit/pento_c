@@ -40,6 +40,15 @@ RUN git clone -b stable https://github.com/likle/cargs.git \
 
 RUN cp -r /cargs/include/* /usr/pento_c/include/
 
+RUN git clone -b cmocka-1.1.7 https://gitlab.com/cmocka/cmocka.git \
+    && mkdir cmocka/build \
+    && cd cmocka/build \
+    && cmake -DCMAKE_INSTALL_PREFIX=/usr/pento_c/ .. \
+    && make \
+    && make install
+
+RUN cp -r /cargs/include/* /usr/pento_c/include/
+
 # COPY src/. /usr/pento_c/src/
 # RUN cp -r /cargs/src/* /usr/pento_c/src/
 
