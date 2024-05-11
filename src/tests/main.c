@@ -2,24 +2,24 @@
 #include <flint/arb_mat.h>
 #include <flint/profiler.h>
 #include <flint/arb_calc.h>
-#include "maxValue.h"
-#include "makec.h"
-#include "CFSLB.h"
-#include "MomMG.h"
-#include "Mom_coeffs.h"
-#include "Der.h"
-#include "aaexpr.h"
-#include "NSolve.h"
-#include "types.h"
-#include "NEParams.h"
-#include "GNIGpdf.h"
-#include "NEpdfW.h"
-#include "NEpdfZ.h"
-#include "GNIGcdf.h"
-#include "NEcdfW.h"
-#include "NEcdfZ.h"
-#include "NEcdfZbisect.h"
-#include "createParamVec.h"
+#include <pento_c/maxValue.h>
+#include <pento_c/makec.h>
+#include <pento_c/CFSLB.h>
+#include <pento_c/MomMG.h>
+#include <pento_c/Mom_coeffs.h>
+#include <pento_c/Der.h>
+#include <pento_c/aaexpr.h>
+#include <pento_c/NSolve.h>
+#include <pento_c/types.h>
+#include <pento_c/NEParams.h>
+#include <pento_c/GNIGpdf.h>
+#include <pento_c/NEpdfW.h>
+#include <pento_c/NEpdfZ.h>
+#include <pento_c/GNIGcdf.h>
+#include <pento_c/NEcdfW.h>
+#include <pento_c/NEcdfZ.h>
+#include <pento_c/NEcdfZbisect.h>
+#include <pento_c/createParamVec.h>
 
 int main(int argc, char **argv)
 {
