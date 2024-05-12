@@ -9,6 +9,7 @@
 #include <pento_c/CFSLB.h>
 #include <pento_c/maxValue.h>
 #include <pento_c/makec.h>
+#include <pento_c/GNIGpdf.h>
 
 static void test_CFSLB(void **state)
 {
@@ -116,11 +117,66 @@ static void test_makec(void **state)
     arb_mat_clear(c_mat);
 }
 
+static void test_GNIGpdf(void **state)
+{
+    arb_t GNIGpdfval;
+    const int r[5] = {1, 2, 3, 4, 5};
+    const int r_cnt = 5;
+    arb_t bb;
+    const char *l[5];
+    arb_t aa;
+    arb_t w;
+    int prec = 200;
+
+    l[0] = "1.1";
+    l[1] = "2.1";
+    l[2] = "3.4";
+    l[3] = "5.6";
+    l[4] = "7.9";
+
+    arb_ptr l_vec;
+
+    mag_t rad;
+    mag_init(rad);
+    mag_zero(rad);
+
+    l_vec = _arb_vec_init(r_cnt);
+
+    for (int i = 0; i < r_cnt; ++i)
+    {
+        arb_set_str(&l_vec[i], l[i], prec);
+        mag_set(arb_radref(&l_vec[i]), rad);
+    }
+
+    arb_init(GNIGpdfval);
+    arb_init(bb);
+    arb_set_str(bb, "1.3", prec);
+    mag_set(arb_radref(bb), rad);
+    arb_init(aa);
+    arb_set_str(aa, "1.3", prec);
+    mag_set(arb_radref(aa), rad);
+    arb_init(w);
+    arb_set_str(w, "0.1", prec);
+    mag_set(arb_radref(w), rad);
+
+    GNIGpdf(GNIGpdfval, r, r_cnt, bb, l_vec, aa, w, prec);
+    arb_printd(GNIGpdfval, 10);
+    printf("\n");
+
+    mag_clear(rad);
+    _arb_vec_clear(l_vec, r_cnt);
+    arb_clear(GNIGpdfval);
+    arb_clear(aa);
+    arb_clear(bb);
+    arb_clear(w);
+}
+
 int main(void)
 {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_CFSLB),
         cmocka_unit_test(test_makec),
+        cmocka_unit_test(test_GNIGpdf),
     };
 
     return cmocka_run_group_tests(tests, NULL, NULL);

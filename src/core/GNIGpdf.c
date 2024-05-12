@@ -61,9 +61,12 @@ void GNIGpdf(arb_t GNIGpdfval, const int *r, const int r_cnt, const arb_t bb, co
             arb_neg(term_4, term_4);
             arb_add_ui(term_6, bb, k + 1, prec);
             arb_hypgeom_1f1(term_4, bb, term_6, term_4, 0, prec); /* resn[[j, k]] */
+            // arb_printd(term_4, 10);
+            // printf("\n");
             arb_mul(term_4, term_4, term_5, prec);
             arb_add(term_7, term_7, term_4, prec);
         }
+        // printf("==========================\n");
         arb_mul(term_8, term_7, term_3, prec);
         arb_add(term_2, term_2, term_8, prec);
     }
