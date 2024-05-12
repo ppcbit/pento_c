@@ -7,12 +7,6 @@
 #include <flint/acb.h>
 #include <pento_c/CFSLB.h>
 
-/* A test case that does nothing and succeeds. */
-static void null_test_success(void **state)
-{
-    (void)state; /* unused */
-}
-
 static void test_CFSLB(void **state)
 {
 
@@ -35,6 +29,7 @@ static void test_CFSLB(void **state)
     b[5] = "2.3";
 
     acb_t F;
+    acb_t F_;
     arb_ptr a_vec;
     arb_ptr b_vec;
     int alpha_cnt = 6;
@@ -51,6 +46,7 @@ static void test_CFSLB(void **state)
     arb_set_str(t, "0", prec);
     mag_set(arb_radref(t), rad);
     acb_init(F);
+    acb_init(F_);
 
     for (int i = 0; i < alpha_cnt; ++i)
     {
@@ -61,19 +57,22 @@ static void test_CFSLB(void **state)
     }
 
     CFSLB(F, a_vec, b_vec, alpha_cnt, t, prec);
-    acb_printd(F, 10);
+    // acb_printd(F, 10);
+    acb_one(F_);
+    // acb_printd(F_, 10);
+    assert_true(acb_overlaps(F, F_));
 
     mag_clear(rad);
     arb_clear(t);
     _arb_vec_clear(a_vec, alpha_cnt);
     _arb_vec_clear(b_vec, alpha_cnt);
     acb_clear(F);
+    acb_clear(F_);
 }
 
 int main(void)
 {
     const struct CMUnitTest tests[] = {
-        cmocka_unit_test(null_test_success),
         cmocka_unit_test(test_CFSLB),
     };
 
