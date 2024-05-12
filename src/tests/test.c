@@ -11,6 +11,16 @@
 #include <pento_c/makec.h>
 #include <pento_c/GNIGpdf.h>
 #include <pento_c/GNIGcdf.h>
+#include <pento_c/maxValue.h>
+
+static void test_maxValue(void **state)
+{
+
+    const int r[5] = {1, 2, 3, 4, 5};
+    const int r_cnt = 5;
+
+    assert_int_equal(maxValue(r, r_cnt), 5);
+}
 
 static void test_CFSLB(void **state)
 {
@@ -205,13 +215,13 @@ static void test_GNIGcdf(void **state)
 
     arb_init(GNIGcdfval);
     arb_init(bb);
-    arb_set_str(bb, "2.3", prec);
+    arb_set_str(bb, "5.6", prec);
     mag_set(arb_radref(bb), rad);
     arb_init(aa);
-    arb_set_str(aa, "2.3", prec);
+    arb_set_str(aa, "7.4", prec);
     mag_set(arb_radref(aa), rad);
     arb_init(w);
-    arb_set_str(w, "0.1", prec);
+    arb_set_str(w, "0.2", prec);
     mag_set(arb_radref(w), rad);
 
     GNIGcdf(GNIGcdfval, r, r_cnt, bb, l_vec, aa, w, prec);
@@ -229,6 +239,7 @@ static void test_GNIGcdf(void **state)
 int main(void)
 {
     const struct CMUnitTest tests[] = {
+        cmocka_unit_test(test_maxValue),
         cmocka_unit_test(test_CFSLB),
         cmocka_unit_test(test_makec),
         cmocka_unit_test(test_GNIGpdf),
