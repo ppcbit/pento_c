@@ -1,9 +1,13 @@
+#include <assert.h>
 #include <flint/arb.h>
 #include <flint/arb_mat.h>
 #include "makec.h"
+#include "arb_mat_is_one.h"
 
 void makec(arb_mat_t c_mat, const int r_vec[], const arb_ptr l_vec, const int p, const int prec)
 {
+
+    assert(arb_mat_is_one(c_mat));
 
     arb_t term_1, term_2, term_3, term_4, term_5;
 

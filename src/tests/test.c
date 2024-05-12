@@ -5,7 +5,10 @@
 #include <cmocka.h>
 #include <flint/arb.h>
 #include <flint/acb.h>
+#include <flint/arb_mat.h>
 #include <pento_c/CFSLB.h>
+#include <pento_c/maxValue.h>
+#include <pento_c/makec.h>
 
 static void test_CFSLB(void **state)
 {
@@ -70,10 +73,54 @@ static void test_CFSLB(void **state)
     acb_clear(F_);
 }
 
+static void test_makec(void **state)
+{
+
+    const char *l[5];
+
+    l[0] = "1.1";
+    l[1] = "2.1";
+    l[2] = "3.4";
+    l[3] = "5.6";
+    l[4] = "7.9";
+
+    const int r_vec[5] = {1, 2, 3, 4, 5};
+
+    arb_ptr l_vec;
+    arb_mat_t c_mat;
+    arb_mat_t c_mat_;
+    int p = 5;
+    int prec = 200;
+
+    mag_t rad;
+    mag_init(rad);
+    mag_zero(rad);
+
+    l_vec = _arb_vec_init(p);
+
+    for (int i = 0; i < p; ++i)
+    {
+        arb_set_str(&l_vec[i], l[i], prec);
+        mag_set(arb_radref(&l_vec[i]), rad);
+    }
+
+    arb_mat_init(c_mat, p, maxValue(r_vec, p));
+    arb_mat_ones(c_mat);
+
+    makec(c_mat, r_vec, l_vec, p, prec);
+
+    arb_mat_printd(c_mat, 10);
+
+    mag_clear(rad);
+    _arb_vec_clear(l_vec, p);
+    arb_mat_clear(c_mat);
+}
+
 int main(void)
 {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_CFSLB),
+        cmocka_unit_test(test_makec),
     };
 
     return cmocka_run_group_tests(tests, NULL, NULL);
