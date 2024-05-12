@@ -9,7 +9,7 @@ void CFSLB(acb_t F, const arb_ptr a_vec, const arb_ptr b_vec, const int alpha_cn
     arb_t term_1, term_2, term_3;
     acb_t term_4, term_5;
 
-    acb_set_ui(F, 1);
+    acb_set_ui(F, 0);
 
     arb_init(term_1);
     arb_init(term_2);
@@ -37,9 +37,11 @@ void CFSLB(acb_t F, const arb_ptr a_vec, const arb_ptr b_vec, const int alpha_cn
         acb_sub(term_5, term_5, term_4, prec);
 
         acb_add_arb(term_5, term_5, term_2, prec);
-        acb_exp(term_5, term_5, prec);
-        acb_mul(F, F, term_5, prec);
+        // acb_exp(term_5, term_5, prec);
+        acb_add(F, F, term_5, prec);
     }
+
+    acb_exp(F, F, prec);
 
     arb_clear(term_1);
     arb_clear(term_2);

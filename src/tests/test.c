@@ -39,7 +39,7 @@ static void test_CFSLB(void **state)
     arb_ptr b_vec;
     int alpha_cnt = 6;
     arb_t t;
-    int prec = 500;
+    int prec = 200;
 
     mag_t rad;
     mag_init(rad);
@@ -48,7 +48,7 @@ static void test_CFSLB(void **state)
     a_vec = _arb_vec_init(alpha_cnt);
     b_vec = _arb_vec_init(alpha_cnt);
     arb_init(t);
-    arb_set_str(t, "1", prec);
+    arb_set_str(t, "0", prec);
     mag_set(arb_radref(t), rad);
     acb_init(F);
 
@@ -61,7 +61,7 @@ static void test_CFSLB(void **state)
     }
 
     CFSLB(F, a_vec, b_vec, alpha_cnt, t, prec);
-    acb_print(F);
+    acb_printd(F, 10);
 
     mag_clear(rad);
     arb_clear(t);
