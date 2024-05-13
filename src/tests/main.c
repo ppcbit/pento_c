@@ -11,7 +11,6 @@
 #include <pento_c/aaexpr.h>
 #include <pento_c/NSolve.h>
 #include <pento_c/types.h>
-#include <pento_c/NEParams.h>
 #include <pento_c/GNIGpdf.h>
 #include <pento_c/NEpdfW.h>
 #include <pento_c/NEpdfZ.h>

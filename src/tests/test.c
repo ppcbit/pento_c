@@ -13,6 +13,8 @@
 #include <pento_c/GNIGcdf.h>
 #include <pento_c/maxValue.h>
 #include <pento_c/MomMG.h>
+#include <pento_c/NEParams.h>
+#include <pento_c/types.h>
 
 typedef struct
 {
@@ -25,6 +27,7 @@ typedef struct
     int gamma_cnt;
     int prec;
     mag_t rad;
+    NEParams_struct params;
 } Test_struct;
 
 static int before_all(void **state)
@@ -77,6 +80,12 @@ static int after_all(void **state)
     _arb_vec_clear(s->beta_vec, s->beta_cnt);
     _arb_vec_clear(s->alpha_vec, s->alpha_cnt);
     mag_clear(s->rad);
+    free(s->params.NEParams_ms);
+    arb_clear(s->params.NEParams_r);
+    arb_clear(s->params.NEParams_aa);
+    arb_mat_clear(s->params.NEParams_weights);
+    _arb_vec_clear(s->params.NEParams_asr,
+                   s->params.NEParams_asr_length);
     free(s);
     return 0;
 }
@@ -265,6 +274,17 @@ static void test_MomMG(void **state)
     _arb_vec_clear(b_vec, b_cnt);
 }
 
+static void test_NEParams(void **state)
+{
+
+    Test_struct *s;
+    s = *state;
+
+    NEParams(&(s->params), s->alpha_vec, s->beta_vec, s->alpha_cnt, 4, 6, 500, 500,
+             1500);
+    arb_printd(s->params.NEParams_aa, 10);
+}
+
 int main(void)
 {
     const struct CMUnitTest tests[] = {
@@ -274,6 +294,7 @@ int main(void)
         cmocka_unit_test(test_GNIGpdf),
         cmocka_unit_test(test_GNIGcdf),
         cmocka_unit_test(test_MomMG),
+        cmocka_unit_test(test_NEParams),
     };
 
     return cmocka_run_group_tests(tests, before_all, after_all);
