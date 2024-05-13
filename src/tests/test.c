@@ -23,6 +23,8 @@ typedef struct
     int beta_cnt;
     arb_ptr gamma_vec;
     int gamma_cnt;
+    int prec;
+    mag_t rad;
 } Test_struct;
 
 static int before_all(void **state)
@@ -32,15 +34,14 @@ static int before_all(void **state)
     char *gamma[5] = {"0.1", "0.1", "0.1", "0.1", "0.1"};
     char *a[6] = {"12.3", "13.4", "15.6", "12.3", "13.4", "12.3"};
     char *b[6] = {"2.3", "3.4", "5.6", "2.3", "3.4", "2.3"};
-    int prec = 1500;
-
-    mag_t rad;
-    mag_init(rad);
-    mag_zero(rad);
 
     Test_struct *group_setup;
 
     group_setup = malloc(1 * sizeof(Test_struct));
+
+    mag_init(group_setup->rad);
+    mag_zero(group_setup->rad);
+    group_setup->prec = 200;
     group_setup->gamma_cnt = 5;
     group_setup->gamma_vec = _arb_vec_init(group_setup->gamma_cnt);
     group_setup->alpha_cnt = 6;
@@ -51,20 +52,19 @@ static int before_all(void **state)
     for (int i = 0; i < 5; ++i)
     {
         group_setup->l[i] = l[i];
-        arb_set_str(&(group_setup->gamma_vec[i]), gamma[i], prec);
-        mag_set(arb_radref(&(group_setup->gamma_vec[i])), rad);
+        arb_set_str(&(group_setup->gamma_vec[i]), gamma[i], group_setup->prec);
+        mag_set(arb_radref(&(group_setup->gamma_vec[i])), group_setup->rad);
     }
 
     for (int i = 0; i < 6; ++i)
     {
-        arb_set_str(&(group_setup->alpha_vec[i]), a[i], prec);
-        mag_set(arb_radref(&(group_setup->alpha_vec[i])), rad);
-        arb_set_str(&(group_setup->beta_vec[i]), b[i], prec);
-        mag_set(arb_radref(&(group_setup->beta_vec[i])), rad);
+        arb_set_str(&(group_setup->alpha_vec[i]), a[i], group_setup->prec);
+        mag_set(arb_radref(&(group_setup->alpha_vec[i])), group_setup->rad);
+        arb_set_str(&(group_setup->beta_vec[i]), b[i], group_setup->prec);
+        mag_set(arb_radref(&(group_setup->beta_vec[i])), group_setup->rad);
     }
 
     *state = group_setup;
-    mag_clear(rad);
     return 0;
 }
 
@@ -76,6 +76,7 @@ static int after_all(void **state)
     _arb_vec_clear(s->gamma_vec, s->gamma_cnt);
     _arb_vec_clear(s->beta_vec, s->beta_cnt);
     _arb_vec_clear(s->alpha_vec, s->alpha_cnt);
+    mag_clear(s->rad);
     free(s);
     return 0;
 }
@@ -98,25 +99,19 @@ static void test_CFSLB(void **state)
     acb_t F;
     acb_t F_;
     arb_t t;
-    int prec = 200;
-
-    mag_t rad;
-    mag_init(rad);
-    mag_zero(rad);
 
     arb_init(t);
-    arb_set_str(t, "0", prec);
-    mag_set(arb_radref(t), rad);
+    arb_set_str(t, "0", s->prec);
+    mag_set(arb_radref(t), s->rad);
     acb_init(F);
     acb_init(F_);
 
-    CFSLB(F, s->alpha_vec, s->beta_vec, s->alpha_cnt, t, prec);
+    CFSLB(F, s->alpha_vec, s->beta_vec, s->alpha_cnt, t, s->prec);
     // acb_printd(F, 10);
     acb_one(F_);
     // acb_printd(F_, 10);
     assert_true(acb_overlaps(F, F_));
 
-    mag_clear(rad);
     arb_clear(t);
     acb_clear(F);
     acb_clear(F_);
@@ -134,28 +129,22 @@ static void test_makec(void **state)
     arb_mat_t c_mat;
     arb_mat_t c_mat_;
     int p = 5;
-    int prec = 200;
-
-    mag_t rad;
-    mag_init(rad);
-    mag_zero(rad);
 
     l_vec = _arb_vec_init(p);
 
     for (int i = 0; i < p; ++i)
     {
-        arb_set_str(&l_vec[i], s->l[i], prec);
-        mag_set(arb_radref(&l_vec[i]), rad);
+        arb_set_str(&l_vec[i], s->l[i], s->prec);
+        mag_set(arb_radref(&l_vec[i]), s->rad);
     }
 
     arb_mat_init(c_mat, p, maxValue(r_vec, p));
     arb_mat_ones(c_mat);
 
-    makec(c_mat, r_vec, l_vec, p, prec);
+    makec(c_mat, r_vec, l_vec, p, s->prec);
 
     arb_mat_printd(c_mat, 10);
 
-    mag_clear(rad);
     _arb_vec_clear(l_vec, p);
     arb_mat_clear(c_mat);
 }
@@ -171,38 +160,32 @@ static void test_GNIGpdf(void **state)
     arb_t bb;
     arb_t aa;
     arb_t w;
-    int prec = 200;
 
     arb_ptr l_vec;
-
-    mag_t rad;
-    mag_init(rad);
-    mag_zero(rad);
 
     l_vec = _arb_vec_init(r_cnt);
 
     for (int i = 0; i < r_cnt; ++i)
     {
-        arb_set_str(&l_vec[i], s->l[i], prec);
-        mag_set(arb_radref(&l_vec[i]), rad);
+        arb_set_str(&l_vec[i], s->l[i], s->prec);
+        mag_set(arb_radref(&l_vec[i]), s->rad);
     }
 
     arb_init(GNIGpdfval);
     arb_init(bb);
-    arb_set_str(bb, "1.3", prec);
-    mag_set(arb_radref(bb), rad);
+    arb_set_str(bb, "1.3", s->prec);
+    mag_set(arb_radref(bb), s->rad);
     arb_init(aa);
-    arb_set_str(aa, "1.3", prec);
-    mag_set(arb_radref(aa), rad);
+    arb_set_str(aa, "1.3", s->prec);
+    mag_set(arb_radref(aa), s->rad);
     arb_init(w);
-    arb_set_str(w, "0.1", prec);
-    mag_set(arb_radref(w), rad);
+    arb_set_str(w, "0.1", s->prec);
+    mag_set(arb_radref(w), s->rad);
 
-    GNIGpdf(GNIGpdfval, r, r_cnt, bb, l_vec, aa, w, prec);
+    GNIGpdf(GNIGpdfval, r, r_cnt, bb, l_vec, aa, w, s->prec);
     arb_printd(GNIGpdfval, 10);
     printf("\n");
 
-    mag_clear(rad);
     _arb_vec_clear(l_vec, r_cnt);
     arb_clear(GNIGpdfval);
     arb_clear(aa);
@@ -221,38 +204,32 @@ static void test_GNIGcdf(void **state)
     arb_t bb;
     arb_t aa;
     arb_t w;
-    int prec = 200;
 
     arb_ptr l_vec;
-
-    mag_t rad;
-    mag_init(rad);
-    mag_zero(rad);
 
     l_vec = _arb_vec_init(r_cnt);
 
     for (int i = 0; i < r_cnt; ++i)
     {
-        arb_set_str(&l_vec[i], s->l[i], prec);
-        mag_set(arb_radref(&l_vec[i]), rad);
+        arb_set_str(&l_vec[i], s->l[i], s->prec);
+        mag_set(arb_radref(&l_vec[i]), s->rad);
     }
 
     arb_init(GNIGcdfval);
     arb_init(bb);
-    arb_set_str(bb, "5.6", prec);
-    mag_set(arb_radref(bb), rad);
+    arb_set_str(bb, "5.6", s->prec);
+    mag_set(arb_radref(bb), s->rad);
     arb_init(aa);
-    arb_set_str(aa, "7.4", prec);
-    mag_set(arb_radref(aa), rad);
+    arb_set_str(aa, "7.4", s->prec);
+    mag_set(arb_radref(aa), s->rad);
     arb_init(w);
-    arb_set_str(w, "0.2", prec);
-    mag_set(arb_radref(w), rad);
+    arb_set_str(w, "0.2", s->prec);
+    mag_set(arb_radref(w), s->rad);
 
-    GNIGcdf(GNIGcdfval, r, r_cnt, bb, l_vec, aa, w, prec);
+    GNIGcdf(GNIGcdfval, r, r_cnt, bb, l_vec, aa, w, s->prec);
     arb_printd(GNIGcdfval, 10);
     printf("\n");
 
-    mag_clear(rad);
     _arb_vec_clear(l_vec, r_cnt);
     arb_clear(GNIGcdfval);
     arb_clear(aa);
