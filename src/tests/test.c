@@ -16,10 +16,10 @@
 #include <pento_c/NEParams.h>
 #include <pento_c/types.h>
 #include <pento_c/NEcdfW.h>
+#include <pento_c/NEpdfW.h>
 
 typedef struct
 {
-    char *l[5];
     arb_ptr alpha_vec;
     int alpha_cnt;
     arb_ptr beta_vec;
@@ -34,7 +34,6 @@ typedef struct
 static int before_all(void **state)
 {
 
-    char *l[5] = {"1.1", "2.1", "3.4", "5.6", "7.9"};
     char *gamma[5] = {"0.1", "0.1", "0.1", "0.1", "0.1"};
     char *a[6] = {"12.3", "13.4", "15.6", "12.3", "13.4", "12.3"};
     char *b[6] = {"2.3", "3.4", "5.6", "2.3", "3.4", "2.3"};
@@ -55,7 +54,6 @@ static int before_all(void **state)
 
     for (int i = 0; i < 5; ++i)
     {
-        group_setup->l[i] = l[i];
         arb_set_str(&(group_setup->gamma_vec[i]), gamma[i], group_setup->prec);
         mag_set(arb_radref(&(group_setup->gamma_vec[i])), group_setup->rad);
     }
@@ -127,38 +125,6 @@ static void test_CFSLB(void **state)
     acb_clear(F_);
 }
 
-static void test_makec(void **state)
-{
-
-    Test_struct *s;
-    s = *state;
-
-    const int r_vec[5] = {1, 2, 3, 4, 5};
-
-    arb_ptr l_vec;
-    arb_mat_t c_mat;
-    arb_mat_t c_mat_;
-    int p = 5;
-
-    l_vec = _arb_vec_init(p);
-
-    for (int i = 0; i < p; ++i)
-    {
-        arb_set_str(&l_vec[i], s->l[i], s->prec);
-        mag_set(arb_radref(&l_vec[i]), s->rad);
-    }
-
-    arb_mat_init(c_mat, p, maxValue(r_vec, p));
-    arb_mat_ones(c_mat);
-
-    makec(c_mat, r_vec, l_vec, p, s->prec);
-
-    arb_mat_printd(c_mat, 10);
-
-    _arb_vec_clear(l_vec, p);
-    arb_mat_clear(c_mat);
-}
-
 static void test_MomMG(void **state)
 {
 
@@ -227,6 +193,22 @@ static void test_GNIGpdf(void **state)
     arb_clear(w);
 }
 
+static void test_makec(void **state)
+{
+
+    Test_struct *s;
+    s = *state;
+
+    arb_mat_t c_mat;
+    arb_mat_init(c_mat, s->params.NEParams_ms_length, maxValue(s->params.NEParams_ms, s->params.NEParams_ms_length));
+    arb_mat_ones(c_mat);
+
+    makec(c_mat, s->params.NEParams_ms, s->params.NEParams_asr, s->params.NEParams_ms_length, s->prec);
+
+    arb_mat_printd(c_mat, 10);
+    arb_mat_clear(c_mat);
+}
+
 static void test_GNIGcdf(void **state)
 {
     Test_struct *s;
@@ -276,17 +258,38 @@ static void test_NEcdfW(void **state)
     arb_clear(w);
 }
 
+static void test_NEpdfW(void **state)
+{
+    Test_struct *s;
+    s = *state;
+
+    arb_t NEpdfval;
+    arb_init(NEpdfval);
+    arb_t w;
+    arb_init(w);
+    arb_set_str(w, "0.861693", s->prec);
+    mag_set(arb_radref(w), s->rad);
+
+    NEpdfW(NEpdfval, s->alpha_vec, s->beta_vec, s->alpha_cnt, w, 4, 6, s->prec, 500, 1500);
+    arb_printd(NEpdfval, 10);
+    printf("\n");
+
+    arb_clear(NEpdfval);
+    arb_clear(w);
+}
+
 int main(void)
 {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_maxValue),
         cmocka_unit_test(test_CFSLB),
-        cmocka_unit_test(test_makec),
         cmocka_unit_test(test_MomMG),
         cmocka_unit_test(test_NEParams),
+        cmocka_unit_test(test_makec),
         cmocka_unit_test(test_GNIGpdf),
         cmocka_unit_test(test_GNIGcdf),
         cmocka_unit_test(test_NEcdfW),
+        cmocka_unit_test(test_NEpdfW),
     };
 
     return cmocka_run_group_tests(tests, before_all, after_all);
