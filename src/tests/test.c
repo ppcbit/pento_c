@@ -15,6 +15,7 @@
 #include <pento_c/MomMG.h>
 #include <pento_c/NEParams.h>
 #include <pento_c/types.h>
+#include <pento_c/NEcdfW.h>
 
 typedef struct
 {
@@ -158,94 +159,6 @@ static void test_makec(void **state)
     arb_mat_clear(c_mat);
 }
 
-static void test_GNIGpdf(void **state)
-{
-    Test_struct *s;
-    s = *state;
-
-    arb_t GNIGpdfval;
-    const int r[5] = {1, 2, 3, 4, 5};
-    const int r_cnt = 5;
-    arb_t bb;
-    arb_t aa;
-    arb_t w;
-
-    arb_ptr l_vec;
-
-    l_vec = _arb_vec_init(r_cnt);
-
-    for (int i = 0; i < r_cnt; ++i)
-    {
-        arb_set_str(&l_vec[i], s->l[i], s->prec);
-        mag_set(arb_radref(&l_vec[i]), s->rad);
-    }
-
-    arb_init(GNIGpdfval);
-    arb_init(bb);
-    arb_set_str(bb, "1.3", s->prec);
-    mag_set(arb_radref(bb), s->rad);
-    arb_init(aa);
-    arb_set_str(aa, "1.3", s->prec);
-    mag_set(arb_radref(aa), s->rad);
-    arb_init(w);
-    arb_set_str(w, "0.1", s->prec);
-    mag_set(arb_radref(w), s->rad);
-
-    GNIGpdf(GNIGpdfval, r, r_cnt, bb, l_vec, aa, w, s->prec);
-    arb_printd(GNIGpdfval, 10);
-    printf("\n");
-
-    _arb_vec_clear(l_vec, r_cnt);
-    arb_clear(GNIGpdfval);
-    arb_clear(aa);
-    arb_clear(bb);
-    arb_clear(w);
-}
-
-static void test_GNIGcdf(void **state)
-{
-    Test_struct *s;
-    s = *state;
-
-    arb_t GNIGcdfval;
-    const int r[5] = {1, 2, 3, 4, 5};
-    const int r_cnt = 5;
-    arb_t bb;
-    arb_t aa;
-    arb_t w;
-
-    arb_ptr l_vec;
-
-    l_vec = _arb_vec_init(r_cnt);
-
-    for (int i = 0; i < r_cnt; ++i)
-    {
-        arb_set_str(&l_vec[i], s->l[i], s->prec);
-        mag_set(arb_radref(&l_vec[i]), s->rad);
-    }
-
-    arb_init(GNIGcdfval);
-    arb_init(bb);
-    arb_set_str(bb, "5.6", s->prec);
-    mag_set(arb_radref(bb), s->rad);
-    arb_init(aa);
-    arb_set_str(aa, "7.4", s->prec);
-    mag_set(arb_radref(aa), s->rad);
-    arb_init(w);
-    arb_set_str(w, "0.2", s->prec);
-    mag_set(arb_radref(w), s->rad);
-
-    GNIGcdf(GNIGcdfval, r, r_cnt, bb, l_vec, aa, w, s->prec);
-    arb_printd(GNIGcdfval, 10);
-    printf("\n");
-
-    _arb_vec_clear(l_vec, r_cnt);
-    arb_clear(GNIGcdfval);
-    arb_clear(aa);
-    arb_clear(bb);
-    arb_clear(w);
-}
-
 static void test_MomMG(void **state)
 {
 
@@ -282,7 +195,85 @@ static void test_NEParams(void **state)
 
     NEParams(&(s->params), s->alpha_vec, s->beta_vec, s->alpha_cnt, 4, 6, 500, 500,
              1500);
-    arb_printd(s->params.NEParams_aa, 10);
+    arb_printd(s->params.NEParams_r, 10);
+}
+
+static void test_GNIGpdf(void **state)
+{
+    Test_struct *s;
+    s = *state;
+
+    arb_t GNIGpdfval;
+    arb_init(GNIGpdfval);
+    arb_t bb;
+    arb_init(bb);
+    int nm = 4;
+    arb_t w;
+    arb_init(w);
+    arb_set_str(w, "0.861693", s->prec);
+    mag_set(arb_radref(w), s->rad);
+
+    for (int j = 0; j < nm; ++j)
+    {
+        arb_add_ui(bb, s->params.NEParams_r, j, s->prec);
+        GNIGpdf(GNIGpdfval, s->params.NEParams_ms, s->params.NEParams_ms_length, bb,
+                s->params.NEParams_asr, s->params.NEParams_aa, w, s->prec);
+        arb_printd(GNIGpdfval, 10);
+        printf("\n");
+    }
+
+    arb_clear(GNIGpdfval);
+    arb_clear(bb);
+    arb_clear(w);
+}
+
+static void test_GNIGcdf(void **state)
+{
+    Test_struct *s;
+    s = *state;
+
+    arb_t GNIGcdfval;
+    arb_init(GNIGcdfval);
+    arb_t bb;
+    arb_init(bb);
+    int nm = 4;
+    arb_t w;
+    arb_init(w);
+    arb_set_str(w, "0.861693", s->prec);
+    mag_set(arb_radref(w), s->rad);
+
+    for (int j = 0; j < nm; ++j)
+    {
+        arb_add_ui(bb, s->params.NEParams_r, j, s->prec);
+        GNIGcdf(GNIGcdfval, s->params.NEParams_ms, s->params.NEParams_ms_length, bb,
+                s->params.NEParams_asr, s->params.NEParams_aa, w, s->prec);
+        arb_printd(GNIGcdfval, 10);
+        printf("\n");
+    }
+
+    arb_clear(GNIGcdfval);
+    arb_clear(bb);
+    arb_clear(w);
+}
+
+static void test_NEcdfW(void **state)
+{
+    Test_struct *s;
+    s = *state;
+
+    arb_t NEcdfval;
+    arb_init(NEcdfval);
+    arb_t w;
+    arb_init(w);
+    arb_set_str(w, "0.861693", s->prec);
+    mag_set(arb_radref(w), s->rad);
+
+    NEcdfW(NEcdfval, s->alpha_vec, s->beta_vec, s->alpha_cnt, w, 4, 6, s->prec, 500, 1500);
+    arb_printd(NEcdfval, 10);
+    printf("\n");
+
+    arb_clear(NEcdfval);
+    arb_clear(w);
 }
 
 int main(void)
@@ -291,10 +282,11 @@ int main(void)
         cmocka_unit_test(test_maxValue),
         cmocka_unit_test(test_CFSLB),
         cmocka_unit_test(test_makec),
-        cmocka_unit_test(test_GNIGpdf),
-        cmocka_unit_test(test_GNIGcdf),
         cmocka_unit_test(test_MomMG),
         cmocka_unit_test(test_NEParams),
+        cmocka_unit_test(test_GNIGpdf),
+        cmocka_unit_test(test_GNIGcdf),
+        cmocka_unit_test(test_NEcdfW),
     };
 
     return cmocka_run_group_tests(tests, before_all, after_all);
