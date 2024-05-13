@@ -14,6 +14,41 @@
 #include <pento_c/maxValue.h>
 #include <pento_c/MomMG.h>
 
+typedef struct
+{
+    char *l[5];
+} Test_struct;
+
+static int before_all(void **state)
+{
+
+    char *l[5];
+
+    l[0] = "1.1";
+    l[1] = "2.1";
+    l[2] = "3.4";
+    l[3] = "5.6";
+    l[4] = "7.9";
+
+    Test_struct *group_setup;
+
+    group_setup = malloc(1 * sizeof(Test_struct));
+
+    for (int i = 0; i < 5; ++i)
+    {
+        group_setup->l[i] = l[i];
+    }
+
+    *state = group_setup;
+    return 0;
+}
+
+static int after_all(void **state)
+{
+    free(*state);
+    return 0;
+}
+
 static void test_maxValue(void **state)
 {
 
@@ -89,13 +124,8 @@ static void test_CFSLB(void **state)
 static void test_makec(void **state)
 {
 
-    const char *l[5];
-
-    l[0] = "1.1";
-    l[1] = "2.1";
-    l[2] = "3.4";
-    l[3] = "5.6";
-    l[4] = "7.9";
+    Test_struct *s;
+    s = *state;
 
     const int r_vec[5] = {1, 2, 3, 4, 5};
 
@@ -113,7 +143,7 @@ static void test_makec(void **state)
 
     for (int i = 0; i < p; ++i)
     {
-        arb_set_str(&l_vec[i], l[i], prec);
+        arb_set_str(&l_vec[i], s->l[i], prec);
         mag_set(arb_radref(&l_vec[i]), rad);
     }
 
@@ -131,6 +161,9 @@ static void test_makec(void **state)
 
 static void test_GNIGpdf(void **state)
 {
+    Test_struct *s;
+    s = *state;
+
     arb_t GNIGpdfval;
     const int r[5] = {1, 2, 3, 4, 5};
     const int r_cnt = 5;
@@ -139,12 +172,6 @@ static void test_GNIGpdf(void **state)
     arb_t aa;
     arb_t w;
     int prec = 200;
-
-    l[0] = "1.1";
-    l[1] = "2.1";
-    l[2] = "3.4";
-    l[3] = "5.6";
-    l[4] = "7.9";
 
     arb_ptr l_vec;
 
@@ -156,7 +183,7 @@ static void test_GNIGpdf(void **state)
 
     for (int i = 0; i < r_cnt; ++i)
     {
-        arb_set_str(&l_vec[i], l[i], prec);
+        arb_set_str(&l_vec[i], s->l[i], prec);
         mag_set(arb_radref(&l_vec[i]), rad);
     }
 
@@ -185,6 +212,9 @@ static void test_GNIGpdf(void **state)
 
 static void test_GNIGcdf(void **state)
 {
+    Test_struct *s;
+    s = *state;
+
     arb_t GNIGcdfval;
     const int r[5] = {1, 2, 3, 4, 5};
     const int r_cnt = 5;
@@ -193,12 +223,6 @@ static void test_GNIGcdf(void **state)
     arb_t aa;
     arb_t w;
     int prec = 200;
-
-    l[0] = "1.1";
-    l[1] = "2.1";
-    l[2] = "3.4";
-    l[3] = "5.6";
-    l[4] = "7.9";
 
     arb_ptr l_vec;
 
@@ -210,7 +234,7 @@ static void test_GNIGcdf(void **state)
 
     for (int i = 0; i < r_cnt; ++i)
     {
-        arb_set_str(&l_vec[i], l[i], prec);
+        arb_set_str(&l_vec[i], s->l[i], prec);
         mag_set(arb_radref(&l_vec[i]), rad);
     }
 
@@ -315,5 +339,5 @@ int main(void)
         cmocka_unit_test(test_MomMG),
     };
 
-    return cmocka_run_group_tests(tests, NULL, NULL);
+    return cmocka_run_group_tests(tests, before_all, after_all);
 }
