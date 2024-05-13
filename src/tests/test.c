@@ -17,18 +17,18 @@
 typedef struct
 {
     char *l[5];
+    char *a[6];
+    char *b[6];
+    char *gamma[5];
 } Test_struct;
 
 static int before_all(void **state)
 {
 
-    char *l[5];
-
-    l[0] = "1.1";
-    l[1] = "2.1";
-    l[2] = "3.4";
-    l[3] = "5.6";
-    l[4] = "7.9";
+    char *l[5] = {"1.1", "2.1", "3.4", "5.6", "7.9"};
+    char *gamma[5] = {"0.1", "0.1", "0.1", "0.1", "0.1"};
+    char *a[6] = {"12.3", "13.4", "15.6", "12.3", "13.4", "12.3"};
+    char *b[6] = {"2.3", "3.4", "5.6", "2.3", "3.4", "2.3"};
 
     Test_struct *group_setup;
 
@@ -37,6 +37,13 @@ static int before_all(void **state)
     for (int i = 0; i < 5; ++i)
     {
         group_setup->l[i] = l[i];
+        group_setup->gamma[i] = gamma[i];
+    }
+
+    for (int i = 0; i < 6; ++i)
+    {
+        group_setup->a[i] = a[i];
+        group_setup->b[i] = b[i];
     }
 
     *state = group_setup;
@@ -61,23 +68,8 @@ static void test_maxValue(void **state)
 static void test_CFSLB(void **state)
 {
 
-    const char *a[6];
-
-    a[0] = "12.3";
-    a[1] = "13.4";
-    a[2] = "15.6";
-    a[3] = "12.3";
-    a[4] = "13.4";
-    a[5] = "12.3";
-
-    const char *b[6];
-
-    b[0] = "2.3";
-    b[1] = "3.4";
-    b[2] = "5.6";
-    b[3] = "2.3";
-    b[4] = "3.4";
-    b[5] = "2.3";
+    Test_struct *s;
+    s = *state;
 
     acb_t F;
     acb_t F_;
@@ -101,9 +93,9 @@ static void test_CFSLB(void **state)
 
     for (int i = 0; i < alpha_cnt; ++i)
     {
-        arb_set_str(&a_vec[i], a[i], prec);
+        arb_set_str(&a_vec[i], s->a[i], prec);
         mag_set(arb_radref(&a_vec[i]), rad);
-        arb_set_str(&b_vec[i], b[i], prec);
+        arb_set_str(&b_vec[i], s->b[i], prec);
         mag_set(arb_radref(&b_vec[i]), rad);
     }
 
@@ -168,7 +160,6 @@ static void test_GNIGpdf(void **state)
     const int r[5] = {1, 2, 3, 4, 5};
     const int r_cnt = 5;
     arb_t bb;
-    const char *l[5];
     arb_t aa;
     arb_t w;
     int prec = 200;
@@ -264,22 +255,8 @@ static void test_GNIGcdf(void **state)
 static void test_MomMG(void **state)
 {
 
-    const char *gamma[5];
-
-    gamma[0] = "0.1";
-    gamma[1] = "0.1";
-    gamma[2] = "0.1";
-    gamma[3] = "0.1";
-    gamma[4] = "0.1";
-
-    const char *beta[6];
-
-    beta[0] = "2.3";
-    beta[1] = "3.4";
-    beta[2] = "5.6";
-    beta[3] = "2.3";
-    beta[4] = "3.4";
-    beta[5] = "2.3";
+    Test_struct *s;
+    s = *state;
 
     mag_t rad;
     mag_init(rad);
@@ -295,7 +272,7 @@ static void test_MomMG(void **state)
 
     for (int i = 0; i < beta_cnt; ++i)
     {
-        arb_set_str(&beta_vec[i], beta[i], prec);
+        arb_set_str(&beta_vec[i], s->b[i], prec);
         mag_set(arb_radref(&beta_vec[i]), rad);
     }
 
@@ -303,7 +280,7 @@ static void test_MomMG(void **state)
 
     for (int i = 0; i < gamma_cnt; ++i)
     {
-        arb_set_str(&gamma_vec[i], gamma[i], prec);
+        arb_set_str(&gamma_vec[i], s->gamma[i], prec);
         mag_set(arb_radref(&gamma_vec[i]), rad);
     }
 
