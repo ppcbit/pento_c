@@ -12,6 +12,7 @@
 #include <pento_c/GNIGpdf.h>
 #include <pento_c/GNIGcdf.h>
 #include <pento_c/maxValue.h>
+#include <pento_c/MomMG.h>
 
 static void test_maxValue(void **state)
 {
@@ -236,6 +237,73 @@ static void test_GNIGcdf(void **state)
     arb_clear(w);
 }
 
+static void test_MomMG(void **state)
+{
+
+    const char *gamma[5];
+
+    gamma[0] = "0.1";
+    gamma[1] = "0.1";
+    gamma[2] = "0.1";
+    gamma[3] = "0.1";
+    gamma[4] = "0.1";
+
+    const char *beta[6];
+
+    beta[0] = "2.3";
+    beta[1] = "3.4";
+    beta[2] = "5.6";
+    beta[3] = "2.3";
+    beta[4] = "3.4";
+    beta[5] = "2.3";
+
+    mag_t rad;
+    mag_init(rad);
+    mag_zero(rad);
+
+    arb_ptr beta_vec, gamma_vec, b_vec;
+    int beta_cnt = 6;
+    int gamma_cnt = 5;
+    arb_t mm;
+    int prec = 1500;
+
+    beta_vec = _arb_vec_init(beta_cnt);
+
+    for (int i = 0; i < beta_cnt; ++i)
+    {
+        arb_set_str(&beta_vec[i], beta[i], prec);
+        mag_set(arb_radref(&beta_vec[i]), rad);
+    }
+
+    gamma_vec = _arb_vec_init(gamma_cnt);
+
+    for (int i = 0; i < gamma_cnt; ++i)
+    {
+        arb_set_str(&gamma_vec[i], gamma[i], prec);
+        mag_set(arb_radref(&gamma_vec[i]), rad);
+    }
+
+    arb_init(mm);
+    int h = 9;
+    int b_cnt = beta_cnt;
+
+    b_vec = _arb_vec_init(b_cnt);
+
+    for (int i = 0; i < b_cnt; ++i)
+    {
+        arb_add_ui(&(b_vec[i]), &(beta_vec[i]), 1, prec);
+    }
+
+    MomMG(mm, gamma_vec, b_vec, beta_vec, h, gamma_cnt, b_cnt, beta_cnt, prec);
+    arb_printd(mm, 10);
+
+    mag_clear(rad);
+    arb_clear(mm);
+    _arb_vec_clear(beta_vec, beta_cnt);
+    _arb_vec_clear(gamma_vec, gamma_cnt);
+    _arb_vec_clear(b_vec, b_cnt);
+}
+
 int main(void)
 {
     const struct CMUnitTest tests[] = {
@@ -244,6 +312,7 @@ int main(void)
         cmocka_unit_test(test_makec),
         cmocka_unit_test(test_GNIGpdf),
         cmocka_unit_test(test_GNIGcdf),
+        cmocka_unit_test(test_MomMG),
     };
 
     return cmocka_run_group_tests(tests, NULL, NULL);
