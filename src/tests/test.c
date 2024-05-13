@@ -17,9 +17,12 @@
 typedef struct
 {
     char *l[5];
-    char *a[6];
-    char *b[6];
-    char *gamma[5];
+    arb_ptr alpha_vec;
+    int alpha_cnt;
+    arb_ptr beta_vec;
+    int beta_cnt;
+    arb_ptr gamma_vec;
+    int gamma_cnt;
 } Test_struct;
 
 static int before_all(void **state)
@@ -29,30 +32,51 @@ static int before_all(void **state)
     char *gamma[5] = {"0.1", "0.1", "0.1", "0.1", "0.1"};
     char *a[6] = {"12.3", "13.4", "15.6", "12.3", "13.4", "12.3"};
     char *b[6] = {"2.3", "3.4", "5.6", "2.3", "3.4", "2.3"};
+    int prec = 1500;
+
+    mag_t rad;
+    mag_init(rad);
+    mag_zero(rad);
 
     Test_struct *group_setup;
 
     group_setup = malloc(1 * sizeof(Test_struct));
+    group_setup->gamma_cnt = 5;
+    group_setup->gamma_vec = _arb_vec_init(group_setup->gamma_cnt);
+    group_setup->alpha_cnt = 6;
+    group_setup->alpha_vec = _arb_vec_init(group_setup->alpha_cnt);
+    group_setup->beta_cnt = 6;
+    group_setup->beta_vec = _arb_vec_init(group_setup->beta_cnt);
 
     for (int i = 0; i < 5; ++i)
     {
         group_setup->l[i] = l[i];
-        group_setup->gamma[i] = gamma[i];
+        arb_set_str(&(group_setup->gamma_vec[i]), gamma[i], prec);
+        mag_set(arb_radref(&(group_setup->gamma_vec[i])), rad);
     }
 
     for (int i = 0; i < 6; ++i)
     {
-        group_setup->a[i] = a[i];
-        group_setup->b[i] = b[i];
+        arb_set_str(&(group_setup->alpha_vec[i]), a[i], prec);
+        mag_set(arb_radref(&(group_setup->alpha_vec[i])), rad);
+        arb_set_str(&(group_setup->beta_vec[i]), b[i], prec);
+        mag_set(arb_radref(&(group_setup->beta_vec[i])), rad);
     }
 
     *state = group_setup;
+    mag_clear(rad);
     return 0;
 }
 
 static int after_all(void **state)
 {
-    free(*state);
+    Test_struct *s;
+    s = *state;
+
+    _arb_vec_clear(s->gamma_vec, s->gamma_cnt);
+    _arb_vec_clear(s->beta_vec, s->beta_cnt);
+    _arb_vec_clear(s->alpha_vec, s->alpha_cnt);
+    free(s);
     return 0;
 }
 
@@ -73,9 +97,6 @@ static void test_CFSLB(void **state)
 
     acb_t F;
     acb_t F_;
-    arb_ptr a_vec;
-    arb_ptr b_vec;
-    int alpha_cnt = 6;
     arb_t t;
     int prec = 200;
 
@@ -83,23 +104,13 @@ static void test_CFSLB(void **state)
     mag_init(rad);
     mag_zero(rad);
 
-    a_vec = _arb_vec_init(alpha_cnt);
-    b_vec = _arb_vec_init(alpha_cnt);
     arb_init(t);
     arb_set_str(t, "0", prec);
     mag_set(arb_radref(t), rad);
     acb_init(F);
     acb_init(F_);
 
-    for (int i = 0; i < alpha_cnt; ++i)
-    {
-        arb_set_str(&a_vec[i], s->a[i], prec);
-        mag_set(arb_radref(&a_vec[i]), rad);
-        arb_set_str(&b_vec[i], s->b[i], prec);
-        mag_set(arb_radref(&b_vec[i]), rad);
-    }
-
-    CFSLB(F, a_vec, b_vec, alpha_cnt, t, prec);
+    CFSLB(F, s->alpha_vec, s->beta_vec, s->alpha_cnt, t, prec);
     // acb_printd(F, 10);
     acb_one(F_);
     // acb_printd(F_, 10);
@@ -107,8 +118,6 @@ static void test_CFSLB(void **state)
 
     mag_clear(rad);
     arb_clear(t);
-    _arb_vec_clear(a_vec, alpha_cnt);
-    _arb_vec_clear(b_vec, alpha_cnt);
     acb_clear(F);
     acb_clear(F_);
 }
@@ -210,7 +219,6 @@ static void test_GNIGcdf(void **state)
     const int r[5] = {1, 2, 3, 4, 5};
     const int r_cnt = 5;
     arb_t bb;
-    const char *l[5];
     arb_t aa;
     arb_t w;
     int prec = 200;
@@ -258,50 +266,25 @@ static void test_MomMG(void **state)
     Test_struct *s;
     s = *state;
 
-    mag_t rad;
-    mag_init(rad);
-    mag_zero(rad);
-
-    arb_ptr beta_vec, gamma_vec, b_vec;
-    int beta_cnt = 6;
-    int gamma_cnt = 5;
+    arb_ptr b_vec;
     arb_t mm;
     int prec = 1500;
 
-    beta_vec = _arb_vec_init(beta_cnt);
-
-    for (int i = 0; i < beta_cnt; ++i)
-    {
-        arb_set_str(&beta_vec[i], s->b[i], prec);
-        mag_set(arb_radref(&beta_vec[i]), rad);
-    }
-
-    gamma_vec = _arb_vec_init(gamma_cnt);
-
-    for (int i = 0; i < gamma_cnt; ++i)
-    {
-        arb_set_str(&gamma_vec[i], s->gamma[i], prec);
-        mag_set(arb_radref(&gamma_vec[i]), rad);
-    }
-
     arb_init(mm);
     int h = 9;
-    int b_cnt = beta_cnt;
+    int b_cnt = s->beta_cnt;
 
     b_vec = _arb_vec_init(b_cnt);
 
     for (int i = 0; i < b_cnt; ++i)
     {
-        arb_add_ui(&(b_vec[i]), &(beta_vec[i]), 1, prec);
+        arb_add_ui(&(b_vec[i]), &(s->beta_vec[i]), 1, prec);
     }
 
-    MomMG(mm, gamma_vec, b_vec, beta_vec, h, gamma_cnt, b_cnt, beta_cnt, prec);
+    MomMG(mm, s->gamma_vec, b_vec, s->beta_vec, h, s->gamma_cnt, b_cnt, s->beta_cnt, prec);
     arb_printd(mm, 10);
 
-    mag_clear(rad);
     arb_clear(mm);
-    _arb_vec_clear(beta_vec, beta_cnt);
-    _arb_vec_clear(gamma_vec, gamma_cnt);
     _arb_vec_clear(b_vec, b_cnt);
 }
 
