@@ -17,6 +17,8 @@
 #include <pento_c/types.h>
 #include <pento_c/NEcdfW.h>
 #include <pento_c/NEpdfW.h>
+#include <pento_c/NEcdfZ.h>
+#include <pento_c/NEpdfZ.h>
 
 typedef struct
 {
@@ -243,18 +245,18 @@ static void test_NEcdfW(void **state)
     Test_struct *s;
     s = *state;
 
-    arb_t NEcdfval;
-    arb_init(NEcdfval);
+    arb_t NEcdfWval;
+    arb_init(NEcdfWval);
     arb_t w;
     arb_init(w);
     arb_set_str(w, "0.861693", s->prec);
     mag_set(arb_radref(w), s->rad);
 
-    NEcdfW(NEcdfval, s->alpha_vec, s->beta_vec, s->alpha_cnt, w, 4, 6, s->prec, 500, 1500);
-    arb_printd(NEcdfval, 10);
+    NEcdfW(NEcdfWval, s->alpha_vec, s->beta_vec, s->alpha_cnt, w, 4, 6, s->prec, 500, 1500);
+    arb_printd(NEcdfWval, 10);
     printf("\n");
 
-    arb_clear(NEcdfval);
+    arb_clear(NEcdfWval);
     arb_clear(w);
 }
 
@@ -263,19 +265,59 @@ static void test_NEpdfW(void **state)
     Test_struct *s;
     s = *state;
 
-    arb_t NEpdfval;
-    arb_init(NEpdfval);
+    arb_t NEpdfWval;
+    arb_init(NEpdfWval);
     arb_t w;
     arb_init(w);
     arb_set_str(w, "0.861693", s->prec);
     mag_set(arb_radref(w), s->rad);
 
-    NEpdfW(NEpdfval, s->alpha_vec, s->beta_vec, s->alpha_cnt, w, 4, 6, s->prec, 500, 1500);
-    arb_printd(NEpdfval, 10);
+    NEpdfW(NEpdfWval, s->alpha_vec, s->beta_vec, s->alpha_cnt, w, 4, 6, s->prec, 500, 1500);
+    arb_printd(NEpdfWval, 10);
     printf("\n");
 
-    arb_clear(NEpdfval);
+    arb_clear(NEpdfWval);
     arb_clear(w);
+}
+
+static void test_NEcdfZ(void **state)
+{
+    Test_struct *s;
+    s = *state;
+
+    arb_t NEcdfZval;
+    arb_init(NEcdfZval);
+    arb_t z;
+    arb_init(z);
+    arb_set_str(z, "0.861693", s->prec);
+    mag_set(arb_radref(z), s->rad);
+
+    NEcdfZ(NEcdfZval, s->alpha_vec, s->beta_vec, s->alpha_cnt, z, 4, 6, s->prec, 500, 1500);
+    arb_printd(NEcdfZval, 10);
+    printf("\n");
+
+    arb_clear(NEcdfZval);
+    arb_clear(z);
+}
+
+static void test_NEpdfZ(void **state)
+{
+    Test_struct *s;
+    s = *state;
+
+    arb_t NEpdfZval;
+    arb_init(NEpdfZval);
+    arb_t z;
+    arb_init(z);
+    arb_set_str(z, "0.861693", s->prec);
+    mag_set(arb_radref(z), s->rad);
+
+    NEpdfZ(NEpdfZval, s->alpha_vec, s->beta_vec, s->alpha_cnt, z, 4, 6, s->prec, 500, 1500);
+    arb_printd(NEpdfZval, 10);
+    printf("\n");
+
+    arb_clear(NEpdfZval);
+    arb_clear(z);
 }
 
 int main(void)
@@ -290,6 +332,8 @@ int main(void)
         cmocka_unit_test(test_GNIGcdf),
         cmocka_unit_test(test_NEcdfW),
         cmocka_unit_test(test_NEpdfW),
+        cmocka_unit_test(test_NEcdfZ),
+        cmocka_unit_test(test_NEpdfZ),
     };
 
     return cmocka_run_group_tests(tests, before_all, after_all);
