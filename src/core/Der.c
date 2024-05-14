@@ -4,6 +4,8 @@
 #include "Der.h"
 #include "CFSLB.h"
 
+#define DELTA "1e-55"
+
 void Der(arb_ptr mm, const arb_ptr a_vec, const arb_ptr b_vec, const int alpha_cnt, const int nd, const int prec)
 {
 
@@ -15,7 +17,7 @@ void Der(arb_ptr mm, const arb_ptr a_vec, const arb_ptr b_vec, const int alpha_c
 
     arb_init(tt);
 
-    arb_set_str(tt, "1e-55", prec);
+    arb_set_str(tt, DELTA, prec);
 
     mag_init(rad);
     mag_zero(rad);

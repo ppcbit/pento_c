@@ -58,6 +58,12 @@ int main(int argc, char **argv)
     int x_cnt = 1;
     int prec = 500;
 
+    // This makes sure that there are no complains regaring -wmaybe-uninitialized
+    alpha_vec = _arb_vec_init(alpha_cnt);
+    beta_vec = _arb_vec_init(beta_cnt);
+    x_vec = _arb_vec_init(x_cnt);
+    gamma_vec = _arb_vec_init(gamma_cnt);
+
     cag_option_init(&context, options, CAG_ARRAY_SIZE(options), argc, argv);
 
     while (cag_option_fetch(&context))
