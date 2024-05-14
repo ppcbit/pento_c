@@ -2,28 +2,6 @@
 #define pento_c_types
 
 #include <flint/arb_types.h>
-#include <cargs.h>
-
-static struct cag_option options[] = {{.identifier = 'a',
-                                       .access_letters = "a",
-                                       .access_name = "",
-                                       .value_name = "",
-                                       .description = ""},
-                                      {.identifier = 'b',
-                                       .access_letters = "b",
-                                       .access_name = "",
-                                       .value_name = "",
-                                       .description = ""},
-                                      {.identifier = 'g',
-                                       .access_letters = "g",
-                                       .access_name = "",
-                                       .value_name = "",
-                                       .description = ""},
-                                      {.identifier = 'x',
-                                       .access_letters = "x",
-                                       .access_name = "",
-                                       .value_name = "",
-                                       .description = ""}};
 
 typedef struct
 {
@@ -44,8 +22,6 @@ typedef struct
     int par_nm;
     int par_aexpr;
     int par_prec;
-    int par_prec1;
-    int par_prec2;
     arb_t par_q;
 } NE_struct;
 

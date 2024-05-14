@@ -1,4 +1,14 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+#include "betadtr.h"
+
+#define min(a, b) ((a) <= (b) ? (a) : (b))
+#define max(a, b) ((a) >= (b) ? (a) : (b))
+
+long Xm1, Xm2, Xa1, Xa2, Xcg1[32], Xcg2[32], Xa1w, Xa2w, Xig1[32], Xig2[32], Xlg1[32],
+    Xlg2[32], Xa1vw, Xa2vw;
+long Xqanti[32];
 
 float genbet(float aa, float bb)
 /*
@@ -34,8 +44,8 @@ float genbet(float aa, float bb)
         goto S20;
     if (!(aa <= 0.0 || bb <= 0.0))
         goto S10;
-    fputs(" AA or BB <= 0 in GENBET - Abort!", stderr);
-    fprintf(stderr, " AA: %16.6E BB %16.6E\n", aa, bb);
+    printf(" AA or BB <= 0 in GENBET - Abort! \n");
+    printf(" AA: %16.6E BB %16.6E\n", aa, bb);
     exit(1);
 S10:
     olda = aa;
@@ -223,10 +233,6 @@ long ignlgi(void)
 */
 {
 #define numg 32L
-    extern void gsrgs(long getset, long *qvalue);
-    extern void gssst(long getset, long *qset);
-    extern void gscgn(long getset, long *g);
-    extern void inrgcm(void);
     extern long Xm1, Xm2, Xa1, Xa2, Xcg1[], Xcg2[];
     extern long Xqanti[];
     static long ignlgi, curntg, k, s1, s2, z;
@@ -327,7 +333,7 @@ void gscgn(long getset, long *g)
     {
         if (*g < 0 || *g > numg)
         {
-            fputs(" Generator number out of range in GSCGN", stderr);
+            printf(" Generator number out of range in GSCGN \n");
             exit(0);
         }
         curntg = *g;
@@ -348,7 +354,6 @@ void inrgcm(void)
 */
 {
 #define numg 32L
-    extern void gsrgs(long getset, long *qvalue);
     extern long Xm1, Xm2, Xa1, Xa2, Xa1w, Xa2w, Xa1vw, Xa2vw;
     extern long Xqanti[];
     static long T1;
@@ -378,6 +383,69 @@ void inrgcm(void)
     gsrgs(1L, &T1);
 #undef numg
 }
+
+void initgn(long isdtyp)
+/*
+**********************************************************************
+     void initgn(long isdtyp)
+          INIT-ialize current G-e-N-erator
+     Reinitializes the state of the current generator
+     This is a transcription from Pascal to Fortran of routine
+     Init_Generator from the paper
+     L'Ecuyer, P. and Cote, S. "Implementing a Random Number Package
+     with Splitting Facilities." ACM Transactions on Mathematical
+     Software, 17:98-111 (1991)
+                              Arguments
+     isdtyp -> The state to which the generator is to be set
+          isdtyp = -1  => sets the seeds to their initial value
+          isdtyp =  0  => sets the seeds to the first value of
+                          the current block
+          isdtyp =  1  => sets the seeds to the first value of
+                          the next block
+**********************************************************************
+*/
+{
+#define numg 32L
+    extern long Xm1, Xm2, Xa1w, Xa2w, Xig1[], Xig2[], Xlg1[], Xlg2[], Xcg1[], Xcg2[];
+    static long g;
+    static long qrgnin;
+    /*
+         Abort unless random number generator initialized
+    */
+    gsrgs(0L, &qrgnin);
+    if (qrgnin)
+        goto S10;
+    printf("%s\n", " INITGN called before random number generator  initialized -- abort!");
+    exit(1);
+S10:
+    gscgn(0L, &g);
+    if (-1 != isdtyp)
+        goto S20;
+    *(Xlg1 + g - 1) = *(Xig1 + g - 1);
+    *(Xlg2 + g - 1) = *(Xig2 + g - 1);
+    goto S50;
+S20:
+    if (0 != isdtyp)
+        goto S30;
+    goto S50;
+S30:
+    /*
+         do nothing
+    */
+    if (1 != isdtyp)
+        goto S40;
+    *(Xlg1 + g - 1) = mltmod(Xa1w, *(Xlg1 + g - 1), Xm1);
+    *(Xlg2 + g - 1) = mltmod(Xa2w, *(Xlg2 + g - 1), Xm2);
+    goto S50;
+S40:
+    printf("%s\n", "isdtyp not in range in INITGN");
+    exit(1);
+S50:
+    *(Xcg1 + g - 1) = *(Xlg1 + g - 1);
+    *(Xcg2 + g - 1) = *(Xlg2 + g - 1);
+#undef numg
+}
+
 void setall(long iseed1, long iseed2)
 /*
 **********************************************************************
@@ -398,9 +466,6 @@ void setall(long iseed1, long iseed2)
 */
 {
 #define numg 32L
-    extern void gsrgs(long getset, long *qvalue);
-    extern void gssst(long getset, long *qset);
-    extern void gscgn(long getset, long *g);
     extern long Xm1, Xm2, Xa1vw, Xa2vw, Xig1[], Xig2[];
     static long T1;
     static long g, ocgn;
@@ -430,4 +495,110 @@ void setall(long iseed1, long iseed2)
     }
     gscgn(1L, &ocgn);
 #undef numg
+}
+
+long mltmod(long a, long s, long m)
+/*
+**********************************************************************
+     long mltmod(long a,long s,long m)
+                    Returns (A*S) MOD M
+     This is a transcription from Pascal to Fortran of routine
+     MULtMod_Decompos from the paper
+     L'Ecuyer, P. and Cote, S. "Implementing a Random Number Package
+     with Splitting Facilities." ACM Transactions on Mathematical
+     Software, 17:98-111 (1991)
+                              Arguments
+     a, s, m  -->
+**********************************************************************
+*/
+{
+#define h 32768L
+    static long mltmod, a0, a1, k, p, q, qh, rh;
+    /*
+         H = 2**((b-2)/2) where b = 32 because we are using a 32 bit
+          machine. On a different machine recompute H
+    */
+    if (!(a <= 0 || a >= m || s <= 0 || s >= m))
+        goto S10;
+    printf(" a, m, s out of order in mltmod - ABORT!\n");
+    printf(" a = %12ld s = %12ld m = %12ld\n", a, s, m);
+    printf(" mltmod requires: 0 < a < m; 0 < s < m\n");
+    exit(1);
+S10:
+    if (!(a < h))
+        goto S20;
+    a0 = a;
+    p = 0;
+    goto S120;
+S20:
+    a1 = a / h;
+    a0 = a - h * a1;
+    qh = m / h;
+    rh = m - h * qh;
+    if (!(a1 >= h))
+        goto S50;
+    a1 -= h;
+    k = s / qh;
+    p = h * (s - k * qh) - k * rh;
+S30:
+    if (!(p < 0))
+        goto S40;
+    p += m;
+    goto S30;
+S40:
+    goto S60;
+S50:
+    p = 0;
+S60:
+    /*
+         P = (A2*S*H)MOD M
+    */
+    if (!(a1 != 0))
+        goto S90;
+    q = m / a1;
+    k = s / q;
+    p -= (k * (m - a1 * q));
+    if (p > 0)
+        p -= m;
+    p += (a1 * (s - k * q));
+S70:
+    if (!(p < 0))
+        goto S80;
+    p += m;
+    goto S70;
+S90:
+S80:
+    k = p / qh;
+    /*
+         P = ((A2*H + A1)*S)MOD M
+    */
+    p = h * (p - k * qh) - k * rh;
+S100:
+    if (!(p < 0))
+        goto S110;
+    p += m;
+    goto S100;
+S120:
+S110:
+    if (!(a0 != 0))
+        goto S150;
+    /*
+         P = ((A2*H + A1)*H*S)MOD M
+    */
+    q = m / a0;
+    k = s / q;
+    p -= (k * (m - a0 * q));
+    if (p > 0)
+        p -= m;
+    p += (a0 * (s - k * q));
+S130:
+    if (!(p < 0))
+        goto S140;
+    p += m;
+    goto S130;
+S150:
+S140:
+    mltmod = p;
+    return mltmod;
+#undef h
 }

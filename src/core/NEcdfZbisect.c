@@ -21,7 +21,7 @@ int NEcdfZbisect(arb_ptr out, const arb_t inp, void *params, slong order, slong 
         else
         {
             NEcdfZ(&(out[0]), par->par_a, par->par_b, par->par_a_cnt, inp, par->par_nm,
-                   par->par_aexpr, par->par_prec, par->par_prec1, par->par_prec2);
+                   par->par_aexpr, par->par_prec);
             arb_neg(q, par->par_q);
             arb_add(&(out[0]), &(out[0]), q, prec);
         }

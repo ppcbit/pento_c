@@ -19,6 +19,7 @@
 #include <pento_c/NEpdfW.h>
 #include <pento_c/NEcdfZ.h>
 #include <pento_c/NEpdfZ.h>
+#include <pento_c/betadtr.h>
 
 typedef struct
 {
@@ -161,8 +162,7 @@ static void test_NEParams(void **state)
     Test_struct *s;
     s = *state;
 
-    NEParams(&(s->params), s->alpha_vec, s->beta_vec, s->alpha_cnt, 4, 6, 500, 500,
-             1500);
+    NEParams(&(s->params), s->alpha_vec, s->beta_vec, s->alpha_cnt, 4, 6, 1500);
     arb_printd(s->params.NEParams_r, 10);
 }
 
@@ -252,7 +252,7 @@ static void test_NEcdfW(void **state)
     arb_set_str(w, "0.861693", s->prec);
     mag_set(arb_radref(w), s->rad);
 
-    NEcdfW(NEcdfWval, s->alpha_vec, s->beta_vec, s->alpha_cnt, w, 4, 6, s->prec, 500, 1500);
+    NEcdfW(NEcdfWval, s->alpha_vec, s->beta_vec, s->alpha_cnt, w, 4, 6, 1500);
     arb_printd(NEcdfWval, 10);
     printf("\n");
 
@@ -272,7 +272,7 @@ static void test_NEpdfW(void **state)
     arb_set_str(w, "0.861693", s->prec);
     mag_set(arb_radref(w), s->rad);
 
-    NEpdfW(NEpdfWval, s->alpha_vec, s->beta_vec, s->alpha_cnt, w, 4, 6, s->prec, 500, 1500);
+    NEpdfW(NEpdfWval, s->alpha_vec, s->beta_vec, s->alpha_cnt, w, 4, 6, 1500);
     arb_printd(NEpdfWval, 10);
     printf("\n");
 
@@ -292,7 +292,7 @@ static void test_NEcdfZ(void **state)
     arb_set_str(z, "0.861693", s->prec);
     mag_set(arb_radref(z), s->rad);
 
-    NEcdfZ(NEcdfZval, s->alpha_vec, s->beta_vec, s->alpha_cnt, z, 4, 6, s->prec, 500, 1500);
+    NEcdfZ(NEcdfZval, s->alpha_vec, s->beta_vec, s->alpha_cnt, z, 4, 6, 1500);
     arb_printd(NEcdfZval, 10);
     printf("\n");
 
@@ -312,7 +312,7 @@ static void test_NEpdfZ(void **state)
     arb_set_str(z, "0.861693", s->prec);
     mag_set(arb_radref(z), s->rad);
 
-    NEpdfZ(NEpdfZval, s->alpha_vec, s->beta_vec, s->alpha_cnt, z, 4, 6, s->prec, 500, 1500);
+    NEpdfZ(NEpdfZval, s->alpha_vec, s->beta_vec, s->alpha_cnt, z, 4, 6, 1500);
     arb_printd(NEpdfZval, 10);
     printf("\n");
 

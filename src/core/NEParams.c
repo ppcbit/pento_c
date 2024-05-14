@@ -11,8 +11,7 @@
 #include "min.h"
 
 void NEParams(NEParams_struct *params, const arb_ptr alpha_vec, const arb_ptr beta_vec,
-              const int alpha_cnt, const int nm, const int aexpr, const int prec, const int prec1,
-              const int prec2)
+              const int alpha_cnt, const int nm, const int aexpr, const int prec)
 {
 
     assert((aexpr >= 1) & (aexpr <= 6));
@@ -45,9 +44,7 @@ void NEParams(NEParams_struct *params, const arb_ptr alpha_vec, const arb_ptr be
 
     arb_mat_t weights;
     int *ms;
-    int ms_length;
     arb_ptr as;
-    int as_length;
     arb_t r;
     arb_t aa;
 
@@ -61,7 +58,7 @@ void NEParams(NEParams_struct *params, const arb_ptr alpha_vec, const arb_ptr be
     {
         arb_set(arb_mat_entry(res, i, 0), &(alpha_vec[i]));
         arb_set(arb_mat_entry(res, i, 1), &(beta_vec[i]));
-        arb_floor(&(bs[i]), &(beta_vec[i]), prec2);
+        arb_floor(&(bs[i]), &(beta_vec[i]), prec);
         arb_get_unique_fmpz(tmp, &(bs[i]));
         ajl_length = ajl_length + (int)fmpz_get_ui(tmp);
     }
@@ -74,7 +71,7 @@ void NEParams(NEParams_struct *params, const arb_ptr alpha_vec, const arb_ptr be
         arb_get_unique_fmpz(tmp, &(bs[i]));
         for (int j = 0; j < (int)fmpz_get_ui(tmp); ++j)
         {
-            arb_add_ui(tmp2, &(alpha_vec[i]), j, prec2);
+            arb_add_ui(tmp2, &(alpha_vec[i]), j, prec);
             arb_set(&(ajl[loop]), tmp2);
             loop++;
         }
@@ -165,7 +162,7 @@ void NEParams(NEParams_struct *params, const arb_ptr alpha_vec, const arb_ptr be
         arb_set(&(aj[i]), arb_mat_entry(res_struct_vec[i].res, 0, 0));
         arb_set(&(bj[i]), arb_mat_entry(res_struct_vec[i].res, 0, 1));
         mj[i] = res_struct_vec[i].m;
-        arb_floor(&(bjs[i]), &(bj[i]), prec2);
+        arb_floor(&(bjs[i]), &(bj[i]), prec);
     }
 
     as = _arb_vec_init(ajl_struct_vec_index);
@@ -187,22 +184,22 @@ void NEParams(NEParams_struct *params, const arb_ptr alpha_vec, const arb_ptr be
 
     for (int i = 0; i < alpha_cnt; ++i)
     {
-        arb_add(tmp2, &(alpha_vec[i]), &(bs[i]), prec2);
+        arb_add(tmp2, &(alpha_vec[i]), &(bs[i]), prec);
         arb_set(&(a_tmp[i]), tmp2);
-        arb_sub(tmp2, &(beta_vec[i]), &(bs[i]), prec2);
+        arb_sub(tmp2, &(beta_vec[i]), &(bs[i]), prec);
         arb_set(&(b_tmp[i]), tmp2);
     }
 
     mm = _arb_vec_init(nm);
-    Der(mm, a_tmp, b_tmp, alpha_cnt, nm, prec1, prec2);
+    Der(mm, a_tmp, b_tmp, alpha_cnt, nm, prec);
 
     arb_init(r);
     arb_zero(r);
 
     for (int i = 0; i < alpha_cnt; ++i)
     {
-        arb_sub(tmp2, &(beta_vec[i]), &(bs[i]), prec2);
-        arb_add(r, r, tmp2, prec2);
+        arb_sub(tmp2, &(beta_vec[i]), &(bs[i]), prec);
+        arb_add(r, r, tmp2, prec);
     }
 
     arb_init(params->NEParams_r);
@@ -220,7 +217,7 @@ void NEParams(NEParams_struct *params, const arb_ptr alpha_vec, const arb_ptr be
         i = min(6, aexpr);
     }
 
-    aaexpr(aa, aj, bj, bjs, mj, mm, i, res_struct_vec_index, prec2);
+    aaexpr(aa, aj, bj, bjs, mj, mm, i, res_struct_vec_index, prec);
 
     arb_init(params->NEParams_aa);
     arb_set(params->NEParams_aa, aa);
@@ -232,7 +229,7 @@ void NEParams(NEParams_struct *params, const arb_ptr alpha_vec, const arb_ptr be
 
     for (int i = 0; i < coeff_b_cnt; ++i)
     {
-        arb_add_ui(tmp2, r, i, prec2);
+        arb_add_ui(tmp2, r, i, prec);
         arb_set(&(coeff_b_vec[i]), tmp2);
     }
 
@@ -247,10 +244,10 @@ void NEParams(NEParams_struct *params, const arb_ptr alpha_vec, const arb_ptr be
     arb_mat_init(A_mat, nm, coeff_gamma_cnt);
     arb_mat_init(b_mat, nm, 1);
     MomMG_coeffs(A_mat, b_mat, mm, coeff_b_vec, coeff_beta_vec, nm, coeff_gamma_cnt, coeff_b_cnt,
-                 coeff_beta_cnt, prec2);
+                 coeff_beta_cnt, prec);
 
     arb_mat_init(weights, coeff_gamma_cnt, 1);
-    NSolve(weights, A_mat, b_mat, nm, coeff_gamma_cnt, prec2);
+    NSolve(weights, A_mat, b_mat, nm, coeff_gamma_cnt, prec);
 
     arb_mat_init(params->NEParams_weights, weights->r, weights->c);
     arb_mat_set(params->NEParams_weights, weights);

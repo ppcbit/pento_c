@@ -7,21 +7,14 @@
 #include "GNIGcdf.h"
 
 void NEcdfZ(arb_t NEcdfZval, const arb_ptr a, const arb_ptr b, int a_cnt, const arb_t z,
-            const int nm, const int aexpr, const int prec, const int prec1, const int prec2)
+            const int nm, const int aexpr, const int prec)
 {
 
-    arb_mat_t NEParams_weights;
-    int *NEParams_ms;
-    int NEParams_ms_length;
-    arb_ptr NEParams_asr;
-    int NEParams_asr_length;
-    arb_t NEParams_r;
-    arb_t NEParams_aa;
     NEParams_struct params;
     arb_ptr GNIGcdfvals;
     arb_t w, bb, term_1, term_2, term_3, term_4;
 
-    NEParams(&params, a, b, a_cnt, nm, aexpr, prec, prec1, prec2);
+    NEParams(&params, a, b, a_cnt, nm, aexpr, prec);
 
     GNIGcdfvals = _arb_vec_init(nm);
     arb_init(bb);

@@ -1,3 +1,4 @@
+#include <assert.h>
 #include <flint/arb.h>
 #include <flint/arb_mat.h>
 #include <flint/profiler.h>
@@ -19,14 +20,35 @@
 #include <pento_c/NEcdfZ.h>
 #include <pento_c/NEcdfZbisect.h>
 #include <pento_c/createParamVec.h>
+#include <cargs.h>
 
 int main(int argc, char **argv)
 {
 
     cag_option_context context;
+    static struct cag_option options[] = {{.identifier = 'a',
+                                           .access_letters = "a",
+                                           .access_name = "",
+                                           .value_name = "",
+                                           .description = ""},
+                                          {.identifier = 'b',
+                                           .access_letters = "b",
+                                           .access_name = "",
+                                           .value_name = "",
+                                           .description = ""},
+                                          {.identifier = 'g',
+                                           .access_letters = "g",
+                                           .access_name = "",
+                                           .value_name = "",
+                                           .description = ""},
+                                          {.identifier = 'x',
+                                           .access_letters = "x",
+                                           .access_name = "",
+                                           .value_name = "",
+                                           .description = ""}};
     const char *avalue = NULL, *bvalue = NULL, *xvalue = NULL, *gammavalue = NULL;
     int *r_vec;
-    arb_ptr alpha_vec, beta_vec, x_vec, l_vec, c_vec, gamma_vec, b_vec;
+    arb_ptr alpha_vec, beta_vec, x_vec, l_vec, gamma_vec, b_vec;
     arb_mat_t c_mat;
     arb_t mm, NEcdfWval, NEpdfWval, NEcdfZval, NEpdfZval;
     int p = 3;
@@ -103,10 +125,10 @@ int main(int argc, char **argv)
     mag_set(arb_radref(w), rad);
 
     arb_init(NEcdfWval);
-    NEcdfW(NEcdfWval, alpha_vec, beta_vec, alpha_cnt, w, 4, 6, 500, 500, 1500);
+    NEcdfW(NEcdfWval, alpha_vec, beta_vec, alpha_cnt, w, 4, 6, 1500);
 
     arb_init(NEpdfWval);
-    NEpdfW(NEpdfWval, alpha_vec, beta_vec, alpha_cnt, w, 4, 6, 500, 500, 1500);
+    NEpdfW(NEpdfWval, alpha_vec, beta_vec, alpha_cnt, w, 4, 6, 1500);
 
     arb_t z;
     arb_init(z);
@@ -114,10 +136,10 @@ int main(int argc, char **argv)
     mag_set(arb_radref(z), rad);
 
     arb_init(NEcdfZval);
-    NEcdfZ(NEcdfZval, alpha_vec, beta_vec, alpha_cnt, z, 4, 6, 500, 500, 1500);
+    NEcdfZ(NEcdfZval, alpha_vec, beta_vec, alpha_cnt, z, 4, 6, 1500);
 
     arb_init(NEpdfZval);
-    NEpdfZ(NEpdfZval, alpha_vec, beta_vec, alpha_cnt, z, 4, 6, 500, 500, 1500);
+    NEpdfZ(NEpdfZval, alpha_vec, beta_vec, alpha_cnt, z, 4, 6, 1500);
 
     arf_struct *mid;
 
@@ -159,9 +181,7 @@ int main(int argc, char **argv)
     params.par_a_cnt = alpha_cnt;
     params.par_aexpr = 6;
     params.par_nm = 4;
-    params.par_prec = 500;
-    params.par_prec1 = 500;
-    params.par_prec2 = 1500;
+    params.par_prec = 1500;
 
     /*     int order = 1;
         out = _arb_vec_init(order);

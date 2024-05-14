@@ -4,8 +4,7 @@
 #include "Der.h"
 #include "CFSLB.h"
 
-void Der(arb_ptr mm, const arb_ptr a_vec, const arb_ptr b_vec, const int alpha_cnt, const int nd,
-         const int prec1, const int prec2)
+void Der(arb_ptr mm, const arb_ptr a_vec, const arb_ptr b_vec, const int alpha_cnt, const int nd, const int prec)
 {
 
     arb_t tt, tmp, tmp2, tmp3;
@@ -16,7 +15,7 @@ void Der(arb_ptr mm, const arb_ptr a_vec, const arb_ptr b_vec, const int alpha_c
 
     arb_init(tt);
 
-    arb_set_str(tt, "1e-55", prec2);
+    arb_set_str(tt, "1e-55", prec);
 
     mag_init(rad);
     mag_zero(rad);
@@ -29,19 +28,19 @@ void Der(arb_ptr mm, const arb_ptr a_vec, const arb_ptr b_vec, const int alpha_c
 
     arb_neg(tmp, tt);
 
-    arb_mul_ui(tmp2, tt, 2, prec2);
-    arb_div_ui(tmp2, tmp2, nd, prec2);
+    arb_mul_ui(tmp2, tt, 2, prec);
+    arb_div_ui(tmp2, tmp2, nd, prec);
     for (int i = 0; i < nd + 1; ++i)
     {
-        arb_mul_ui(tmp3, tmp2, i, prec2);
-        arb_add(tmp3, tmp, tmp3, prec2);
+        arb_mul_ui(tmp3, tmp2, i, prec);
+        arb_add(tmp3, tmp, tmp3, prec);
         arb_set(&(tt_vec[i]), tmp3);
     }
 
     yy = _acb_vec_init(nd + 1);
     for (int i = 0; i < nd + 1; ++i)
     {
-        CFSLB(&(yy[i]), a_vec, b_vec, alpha_cnt, &(tt_vec[i]), prec2);
+        CFSLB(&(yy[i]), a_vec, b_vec, alpha_cnt, &(tt_vec[i]), prec);
     }
 
     tmp4 = _acb_vec_init(nd);
@@ -54,31 +53,31 @@ void Der(arb_ptr mm, const arb_ptr a_vec, const arb_ptr b_vec, const int alpha_c
         {
             if (i == 0)
             {
-                acb_sub(&(tmp4[j]), &(yy[j + 1]), &(yy[j]), prec2);
+                acb_sub(&(tmp4[j]), &(yy[j + 1]), &(yy[j]), prec);
             }
             else
             {
-                acb_sub(&(tmp4[j]), &(tmp4[j + 1]), &(tmp4[j]), prec2);
+                acb_sub(&(tmp4[j]), &(tmp4[j + 1]), &(tmp4[j]), prec);
             }
-            acb_div_ui(&(tmp4[j]), &(tmp4[j]), 2, prec2);
-            acb_div_arb(&(tmp4[j]), &(tmp4[j]), tt, prec2);
-            acb_mul_ui(&(tmp4[j]), &(tmp4[j]), nd, prec2);
+            acb_div_ui(&(tmp4[j]), &(tmp4[j]), 2, prec);
+            acb_div_arb(&(tmp4[j]), &(tmp4[j]), tt, prec);
+            acb_mul_ui(&(tmp4[j]), &(tmp4[j]), nd, prec);
         }
         int ll = nd - i;
         if ((ll % 2) == 0)
         {
-            acb_add(tmp5, &(tmp4[(ll / 2) - 1]), &(tmp4[(ll / 2)]), prec2);
-            acb_div_ui(tmp5, tmp5, 2, prec2);
+            acb_add(tmp5, &(tmp4[(ll / 2) - 1]), &(tmp4[(ll / 2)]), prec);
+            acb_div_ui(tmp5, tmp5, 2, prec);
             acb_onei(tmp6);
-            acb_pow_si(tmp6, tmp6, -(i + 1), prec2);
-            acb_mul(tmp5, tmp5, tmp6, prec2);
+            acb_pow_si(tmp6, tmp6, -(i + 1), prec);
+            acb_mul(tmp5, tmp5, tmp6, prec);
             arb_set(&(mm[i]), acb_realref(tmp5));
         }
         else
         {
             acb_onei(tmp6);
-            acb_pow_si(tmp6, tmp6, i - 1, prec2);
-            acb_mul(tmp6, &(tmp4[((ll + 1) / 2) - 1]), tmp6, prec2);
+            acb_pow_si(tmp6, tmp6, i - 1, prec);
+            acb_mul(tmp6, &(tmp4[((ll + 1) / 2) - 1]), tmp6, prec);
             arb_set(&(mm[i]), acb_realref(tmp6));
         }
         arb_abs(&(mm[i]), &(mm[i]));
