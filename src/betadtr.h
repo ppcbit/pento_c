@@ -1,4 +1,4 @@
-/* Prototypes for all user accessible RANLIB routines */
+// https://netlib.org/random/ranlib.c.tar.gz
 
 float genbet(float aa, float bb);
 float ranf(void);

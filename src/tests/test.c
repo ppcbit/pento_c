@@ -320,6 +320,24 @@ static void test_NEpdfZ(void **state)
     arb_clear(z);
 }
 
+static void test_betadtr(void **state)
+{
+    Test_struct *s;
+    s = *state;
+    double a;
+    double b;
+    float r;
+
+    a = arf_get_d(arb_midref(&(s->alpha_vec[0])), ARF_RND_NEAR);
+    b = arf_get_d(arb_midref(&(s->beta_vec[0])), ARF_RND_NEAR);
+
+    r = genbet(a, b); // Note that C seems to allow implicit casting of double to float
+
+    printf("%f\n", a);
+    printf("%f\n", b);
+    printf("%f\n", r);
+}
+
 int main(void)
 {
     const struct CMUnitTest tests[] = {
@@ -334,6 +352,7 @@ int main(void)
         cmocka_unit_test(test_NEpdfW),
         cmocka_unit_test(test_NEcdfZ),
         cmocka_unit_test(test_NEpdfZ),
+        cmocka_unit_test(test_betadtr),
     };
 
     return cmocka_run_group_tests(tests, before_all, after_all);
