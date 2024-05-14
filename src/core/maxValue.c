@@ -1,12 +1,11 @@
 #include <stdlib.h>
 #include "maxValue.h"
 
-int maxValue(const int arr[], const int size)
+int maxValue(const int arr[], const size_t size)
 {
-    int i;
     int max_val = arr[0];
 
-    for (i = 1; i < size; ++i)
+    for (size_t i = 1; i < size; ++i)
     {
         if (arr[i] > max_val)
         {

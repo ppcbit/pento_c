@@ -320,22 +320,49 @@ static void test_NEpdfZ(void **state)
     arb_clear(z);
 }
 
+static int compare_float(const void *a, const void *b)
+{
+    float float_a = *((float *)a);
+    float float_b = *((float *)b);
+
+    if (float_a == float_b)
+        return 0;
+    else if (float_a < float_b)
+        return -1;
+    else
+        return 1;
+}
+
 static void test_betadtr(void **state)
 {
     Test_struct *s;
     s = *state;
+    size_t size = 2000000;
+    size_t quantile_05 = (size_t)size * .05;
+    size_t quantile_01 = (size_t)size * .01;
+    float arr[size];
     double a;
     double b;
     float r;
 
-    a = arf_get_d(arb_midref(&(s->alpha_vec[0])), ARF_RND_NEAR);
-    b = arf_get_d(arb_midref(&(s->beta_vec[0])), ARF_RND_NEAR);
+    for (size_t i = 0; i < size; ++i)
+    {
+        r = 1;
+        for (int j = 0; j < s->alpha_cnt; ++j)
+        {
+            a = arf_get_d(arb_midref(&(s->alpha_vec[j])), ARF_RND_NEAR);
+            b = arf_get_d(arb_midref(&(s->beta_vec[j])), ARF_RND_NEAR);
+            r = r * genbet(a, b); // Note that C seems to allow implicit casting of double to float
+            arr[i] = r;
+        }
+    }
 
-    r = genbet(a, b); // Note that C seems to allow implicit casting of double to float
+    qsort(arr, size, sizeof(float), compare_float);
 
     printf("%f\n", a);
     printf("%f\n", b);
     printf("%f\n", r);
+    printf("%f\n", arr[quantile_01]);
 }
 
 int main(void)

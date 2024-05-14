@@ -47,8 +47,6 @@ RUN git clone -b cmocka-1.1.7 https://gitlab.com/cmocka/cmocka.git \
     && make \
     && make install
 
-RUN cp -r /cargs/include/* /usr/pento_c/include/
-
 # COPY src/. /usr/pento_c/src/
 # RUN cp -r /cargs/src/* /usr/pento_c/src/
 
