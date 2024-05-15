@@ -228,7 +228,7 @@ static void test_GNIGpdf(void **state)
     int nm = 4;
     arb_t w;
     arb_init(w);
-    arb_set_str(w, "0.861693", s->prec);
+    arb_set_d(w, s->w);
     mag_set(arb_radref(w), s->rad);
 
     for (int j = 0; j < nm; ++j)
@@ -273,7 +273,7 @@ static void test_GNIGcdf(void **state)
     int nm = 4;
     arb_t w;
     arb_init(w);
-    arb_set_str(w, "0.861693", s->prec);
+    arb_set_d(w, s->w);
     mag_set(arb_radref(w), s->rad);
 
     for (int j = 0; j < nm; ++j)
