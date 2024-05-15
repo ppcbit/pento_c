@@ -10,6 +10,9 @@ void NEcdfZ(arb_t NEcdfZval, const arb_ptr a, const arb_ptr b, int a_cnt, const 
             const int nm, const int aexpr, const int prec)
 {
 
+    // arb_printd(z, 10);
+    // printf("\n");
+
     NEParams_struct params;
     arb_ptr GNIGcdfvals;
     arb_t w, bb, term_1, term_2, term_3, term_4;
@@ -56,6 +59,9 @@ void NEcdfZ(arb_t NEcdfZval, const arb_ptr a, const arb_ptr b, int a_cnt, const 
     arb_add(NEcdfZval, term_2, term_1, prec);
     arb_neg(NEcdfZval, NEcdfZval);
     arb_add_ui(NEcdfZval, NEcdfZval, 1, prec);
+
+    // arb_printd(NEcdfZval, 10);
+    // printf("\n");
 
     free(params.NEParams_ms);               /* freeing the original "ms" */
     arb_clear(params.NEParams_r);           /* clear because it is a copy */
