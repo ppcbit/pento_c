@@ -1,3 +1,5 @@
+#include <stdlib.h>
+#include <math.h>
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -34,12 +36,55 @@ typedef struct
     NEParams_struct params;
 } Test_struct;
 
+static int compare_float(const void *a, const void *b)
+{
+    float float_a = *((float *)a);
+    float float_b = *((float *)b);
+
+    if (float_a == float_b)
+        return 0;
+    else if (float_a < float_b)
+        return -1;
+    else
+        return 1;
+}
+
 static int before_all(void **state)
 {
 
-    char *gamma[5] = {"0.1", "0.1", "0.1", "0.1", "0.1"};
-    char *a[6] = {"12.3", "13.4", "15.6", "12.3", "13.4", "12.3"};
-    char *b[6] = {"2.3", "3.4", "5.6", "2.3", "3.4", "2.3"};
+    const char *gamma[5] = {"0.1", "0.1", "0.1", "0.1", "0.1"};
+    const char *a[6] = {"12.3", "13.4", "15.6", "12.3", "13.4", "12.3"};
+    const char *b[6] = {"2.3", "3.4", "5.6", "2.3", "3.4", "2.3"};
+
+    const size_t size = 2000000;
+    const size_t quantile_05 = (size_t)size * .05;
+    const size_t quantile_01 = (size_t)size * .01;
+    float vv;
+    float r1;
+    float r2;
+
+    float *pb = malloc(size * sizeof(float));
+    float *slb = malloc(size * sizeof(float));
+
+    for (size_t i = 0; i < size; ++i)
+    {
+        r1 = 1;
+        r2 = 0;
+        for (int j = 0; j < 6; ++j)
+        {
+            vv = genbet(atof(a[j]), atof(b[j])); // Note that C seems to allow implicit casting of double to float
+            r1 = r1 * vv;
+            pb[i] = r1;
+            r2 = r2 - log(vv);
+            slb[i] = r2;
+        }
+    }
+
+    qsort(pb, size, sizeof(float), compare_float);
+    qsort(slb, size, sizeof(float), compare_float);
+
+    printf("%f\n", pb[quantile_01]);
+    printf("%f\n", slb[quantile_01]);
 
     Test_struct *group_setup;
 
@@ -70,6 +115,8 @@ static int before_all(void **state)
     }
 
     *state = group_setup;
+    free(pb);
+    free(slb);
     return 0;
 }
 
@@ -320,51 +367,6 @@ static void test_NEpdfZ(void **state)
     arb_clear(z);
 }
 
-static int compare_float(const void *a, const void *b)
-{
-    float float_a = *((float *)a);
-    float float_b = *((float *)b);
-
-    if (float_a == float_b)
-        return 0;
-    else if (float_a < float_b)
-        return -1;
-    else
-        return 1;
-}
-
-static void test_betadtr(void **state)
-{
-    Test_struct *s;
-    s = *state;
-    size_t size = 2000000;
-    size_t quantile_05 = (size_t)size * .05;
-    size_t quantile_01 = (size_t)size * .01;
-    float arr[size];
-    double a;
-    double b;
-    float r;
-
-    for (size_t i = 0; i < size; ++i)
-    {
-        r = 1;
-        for (int j = 0; j < s->alpha_cnt; ++j)
-        {
-            a = arf_get_d(arb_midref(&(s->alpha_vec[j])), ARF_RND_NEAR);
-            b = arf_get_d(arb_midref(&(s->beta_vec[j])), ARF_RND_NEAR);
-            r = r * genbet(a, b); // Note that C seems to allow implicit casting of double to float
-            arr[i] = r;
-        }
-    }
-
-    qsort(arr, size, sizeof(float), compare_float);
-
-    printf("%f\n", a);
-    printf("%f\n", b);
-    printf("%f\n", r);
-    printf("%f\n", arr[quantile_01]);
-}
-
 int main(void)
 {
     const struct CMUnitTest tests[] = {
@@ -379,7 +381,6 @@ int main(void)
         cmocka_unit_test(test_NEpdfW),
         cmocka_unit_test(test_NEcdfZ),
         cmocka_unit_test(test_NEpdfZ),
-        cmocka_unit_test(test_betadtr),
     };
 
     return cmocka_run_group_tests(tests, before_all, after_all);
