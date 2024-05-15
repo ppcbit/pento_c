@@ -5,6 +5,7 @@
 #include <flint/arb_calc.h>
 #include <pento_c/types.h>
 #include <pento_c/NEcdfZbisect.h>
+#include <pento_c/NEcdfWbisect.h>
 
 int main(int argc, char **argv)
 
@@ -118,9 +119,11 @@ int main(int argc, char **argv)
     arf_interval_init(start);
     arf_set_ui(&start->a, 0);
     arf_set_ui(&start->b, 1);
-    // arf_set_d(&start->b, 0.1);
+    // arf_set_d(&start->b, 0.001);
+    // arf_set_ui(&start->b, 10);
 
     arb_calc_refine_root_bisect(r, NEcdfZbisect, params, start, 10, prec);
+    // arb_calc_refine_root_bisect(r, NEcdfWbisect, params, start, 10, prec);
 
     flint_printf("interval: ");
     arf_interval_printd(r, 15);

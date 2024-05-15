@@ -10,6 +10,9 @@ void NEcdfW(arb_t NEcdfWval, const arb_ptr a, const arb_ptr b, int a_cnt, const 
             const int nm, const int aexpr, const int prec)
 {
 
+    arb_printd(w, 10);
+    printf("\n");
+
     NEParams_struct params;
     arb_ptr GNIGcdfvals;
     arb_t bb, term_1, term_2, term_3, term_4;
@@ -51,6 +54,9 @@ void NEcdfW(arb_t NEcdfWval, const arb_ptr a, const arb_ptr b, int a_cnt, const 
             params.NEParams_aa, w, prec);
     arb_mul(term_2, term_2, term_4, prec);
     arb_add(NEcdfWval, term_2, term_1, prec);
+
+    arb_printd(NEcdfWval, 10);
+    printf("\n");
 
     free(params.NEParams_ms);               /* freeing the original "ms" */
     arb_clear(params.NEParams_r);           /* clear because it is a copy */
