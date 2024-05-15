@@ -380,10 +380,10 @@ int main(void)
         cmocka_unit_test(test_makec),
         cmocka_unit_test(test_GNIGpdf),
         cmocka_unit_test(test_GNIGcdf),
-        cmocka_unit_test(test_NEcdfW),
         cmocka_unit_test(test_NEpdfW),
-        cmocka_unit_test(test_NEcdfZ),
+        cmocka_unit_test(test_NEcdfW),
         cmocka_unit_test(test_NEpdfZ),
+        cmocka_unit_test(test_NEcdfZ),
     };
 
     return cmocka_run_group_tests(tests, before_all, after_all);
