@@ -34,6 +34,8 @@ typedef struct
     int prec;
     mag_t rad;
     NEParams_struct params;
+    float w;
+    float z;
 } Test_struct;
 
 static int compare_float(const void *a, const void *b)
@@ -63,29 +65,6 @@ static int before_all(void **state)
     float r1;
     float r2;
 
-    float *pb = malloc(size * sizeof(float));
-    float *slb = malloc(size * sizeof(float));
-
-    for (size_t i = 0; i < size; ++i)
-    {
-        r1 = 1;
-        r2 = 0;
-        for (int j = 0; j < 6; ++j)
-        {
-            vv = genbet(atof(a[j]), atof(b[j])); // Note that C seems to allow implicit casting of double to float
-            r1 = r1 * vv;
-            pb[i] = r1;
-            r2 = r2 - log(vv);
-            slb[i] = r2;
-        }
-    }
-
-    qsort(pb, size, sizeof(float), compare_float);
-    qsort(slb, size, sizeof(float), compare_float);
-
-    printf("%f\n", pb[quantile_01]);
-    printf("%f\n", slb[quantile_01]);
-
     Test_struct *group_setup;
 
     group_setup = malloc(1 * sizeof(Test_struct));
@@ -113,6 +92,30 @@ static int before_all(void **state)
         arb_set_str(&(group_setup->beta_vec[i]), b[i], group_setup->prec);
         mag_set(arb_radref(&(group_setup->beta_vec[i])), group_setup->rad);
     }
+
+    // https://stackoverflow.com/questions/7902228/segmentation-fault-large-arrays
+    float *pb = malloc(size * sizeof(float));
+    float *slb = malloc(size * sizeof(float));
+
+    for (size_t i = 0; i < size; ++i)
+    {
+        r1 = 1;
+        r2 = 0;
+        for (int j = 0; j < 6; ++j)
+        {
+            vv = genbet(atof(a[j]), atof(b[j])); // Note that C seems to allow implicit casting of double to float
+            r1 = r1 * vv;
+            pb[i] = r1;
+            r2 = r2 - log(vv);
+            slb[i] = r2;
+        }
+    }
+
+    qsort(pb, size, sizeof(float), compare_float);
+    qsort(slb, size, sizeof(float), compare_float);
+
+    group_setup->z = pb[quantile_01];
+    group_setup->w = slb[quantile_01];
 
     *state = group_setup;
     free(pb);
@@ -296,7 +299,7 @@ static void test_NEcdfW(void **state)
     arb_init(NEcdfWval);
     arb_t w;
     arb_init(w);
-    arb_set_str(w, "0.861693", s->prec);
+    arb_set_d(w, s->w);
     mag_set(arb_radref(w), s->rad);
 
     NEcdfW(NEcdfWval, s->alpha_vec, s->beta_vec, s->alpha_cnt, w, 4, 6, 1500);
@@ -316,7 +319,7 @@ static void test_NEpdfW(void **state)
     arb_init(NEpdfWval);
     arb_t w;
     arb_init(w);
-    arb_set_str(w, "0.861693", s->prec);
+    arb_set_d(w, s->w);
     mag_set(arb_radref(w), s->rad);
 
     NEpdfW(NEpdfWval, s->alpha_vec, s->beta_vec, s->alpha_cnt, w, 4, 6, 1500);
@@ -336,7 +339,7 @@ static void test_NEcdfZ(void **state)
     arb_init(NEcdfZval);
     arb_t z;
     arb_init(z);
-    arb_set_str(z, "0.861693", s->prec);
+    arb_set_d(z, s->z);
     mag_set(arb_radref(z), s->rad);
 
     NEcdfZ(NEcdfZval, s->alpha_vec, s->beta_vec, s->alpha_cnt, z, 4, 6, 1500);
@@ -356,7 +359,7 @@ static void test_NEpdfZ(void **state)
     arb_init(NEpdfZval);
     arb_t z;
     arb_init(z);
-    arb_set_str(z, "0.861693", s->prec);
+    arb_set_d(z, s->z);
     mag_set(arb_radref(z), s->rad);
 
     NEpdfZ(NEpdfZval, s->alpha_vec, s->beta_vec, s->alpha_cnt, z, 4, 6, 1500);
