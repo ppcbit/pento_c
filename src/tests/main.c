@@ -3,9 +3,11 @@
 #include <flint/arb.h>
 #include <flint/profiler.h>
 #include <flint/arb_calc.h>
+#include <flint/arb_hypgeom.h>
 #include <pento_c/types.h>
 #include <pento_c/NEcdfZbisect.h>
 #include <pento_c/NEcdfWbisect.h>
+#include <pento_c/approximation.h>
 
 int main(int argc, char **argv)
 
@@ -33,7 +35,7 @@ int main(int argc, char **argv)
                                            .value_name = "",
                                            .description = ""}};
     const char *avalue = NULL, *bvalue = NULL, *tvalue = NULL, *qvalue = NULL;
-    arb_t a, b, q;
+    arb_t a, b, q, moment_1, moment_2, c, d;
     arb_ptr alpha_vec, beta_vec;
     int t = 1, alpha_cnt = 1, beta_cnt = 1;
     int prec = 200;
@@ -46,6 +48,10 @@ int main(int argc, char **argv)
     arb_init(a);
     arb_init(b);
     arb_init(q);
+    arb_init(moment_1);
+    arb_init(moment_2);
+    arb_init(c);
+    arb_init(d);
 
     // This makes sure that there are no complains regaring -wmaybe-uninitialized
     alpha_vec = _arb_vec_init(alpha_cnt);
@@ -108,7 +114,7 @@ int main(int argc, char **argv)
     params->par_a = alpha_vec;
     params->par_b = beta_vec;
     params->par_a_cnt = alpha_cnt;
-    params->par_prec = 7000;
+    params->par_prec = 1500;
     params->par_nm = 4;
     params->par_aexpr = 6;
     arb_init(params->par_q);
@@ -129,11 +135,32 @@ int main(int argc, char **argv)
     arf_interval_printd(r, 15);
     flint_printf("\n");
 
+    moment(moment_1, a, b, t, 1, prec);
+    moment(moment_2, a, b, t, 2, prec);
+
+    arb_printd(moment_1, 10);
+    flint_printf("\n");
+
+    arb_printd(moment_2, 10);
+    flint_printf("\n");
+
+    approximate_beta(c, d, moment_1, moment_2, prec);
+
+    arb_printd(c, 10);
+    flint_printf("\n");
+
+    arb_printd(d, 10);
+    flint_printf("\n");
+
     SHOW_MEMORY_USAGE;
 
     arb_clear(a);
     arb_clear(b);
     arb_clear(q);
+    arb_clear(moment_1);
+    arb_clear(moment_2);
+    arb_clear(c);
+    arb_clear(d);
     _arb_vec_clear(alpha_vec, alpha_cnt);
     _arb_vec_clear(beta_vec, beta_cnt);
     mag_clear(rad);

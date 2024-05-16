@@ -42,3 +42,34 @@ void moment(arb_t moment, arb_t a, arb_t b, int t, int order, int prec)
     arb_clear(term_3);
     arb_clear(term_4);
 }
+
+void approximate_beta(arb_t c, arb_t d, arb_t moment_1, arb_t moment_2, int prec)
+{
+
+    arb_t term_1;
+    arb_t term_2;
+    arb_t term_3;
+
+    arb_init(term_1);
+    arb_init(term_2);
+    arb_init(term_3);
+
+    arb_sub(term_1, moment_1, moment_2, prec);
+
+    arb_pow_ui(term_2, moment_1, 2, prec);
+    arb_neg(term_2, term_2);
+    arb_add(term_2, term_2, moment_2, prec);
+
+    arb_set(term_3, moment_1);
+    arb_mul(c, term_1, term_3, prec);
+    arb_div(c, c, term_2, prec);
+
+    arb_neg(term_3, moment_1);
+    arb_add_ui(term_3, term_3, 1, prec);
+    arb_mul(d, term_1, term_3, prec);
+    arb_div(d, d, term_2, prec);
+
+    arb_clear(term_1);
+    arb_clear(term_2);
+    arb_clear(term_3);
+}
