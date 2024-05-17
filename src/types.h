@@ -23,6 +23,8 @@ typedef struct
     int par_aexpr;
     int par_prec;
     arb_t par_q;
+    arb_t par_c;
+    arb_t par_d;
 } NE_struct;
 
 #endif

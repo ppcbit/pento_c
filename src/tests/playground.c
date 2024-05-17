@@ -151,19 +151,19 @@ int main(int argc, char **argv)
 
     mid = arb_midref(NEcdfWval);
     arf_printd(mid, 100);
-    flint_printf("\n");
+    printf("\n");
 
     mid = arb_midref(NEpdfWval);
     arf_printd(mid, 100);
-    flint_printf("\n");
+    printf("\n");
 
     mid = arb_midref(NEcdfZval);
     arf_printd(mid, 100);
-    flint_printf("\n");
+    printf("\n");
 
     mid = arb_midref(NEpdfZval);
     arf_printd(mid, 100);
-    flint_printf("\n");
+    printf("\n");
 
     NE_struct params;
 
@@ -200,9 +200,9 @@ int main(int argc, char **argv)
     arf_set_ui(&start->b, 1);
 
     arb_calc_refine_root_bisect(r, NEcdfZbisect, &(params), start, 10, prec);
-    flint_printf("interval: ");
+    printf("interval: ");
     arf_interval_printd(r, 15);
-    flint_printf("\n");
+    printf("\n");
 
     SHOW_MEMORY_USAGE;
 

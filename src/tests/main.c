@@ -8,6 +8,7 @@
 #include <pento_c/NEcdfZbisect.h>
 #include <pento_c/NEcdfWbisect.h>
 #include <pento_c/approximation.h>
+#include <pento_c/betaincinv.h>
 
 int main(int argc, char **argv)
 
@@ -131,26 +132,37 @@ int main(int argc, char **argv)
     arb_calc_refine_root_bisect(r, NEcdfZbisect, params, start, 10, prec);
     // arb_calc_refine_root_bisect(r, NEcdfWbisect, params, start, 10, prec);
 
-    flint_printf("interval: ");
+    printf("interval: ");
     arf_interval_printd(r, 15);
-    flint_printf("\n");
+    printf("\n");
 
-    moment(moment_1, a, b, t, 1, prec);
-    moment(moment_2, a, b, t, 2, prec);
+    moment(moment_1, a, b, t + 1, 1, prec);
+    moment(moment_2, a, b, t + 1, 2, prec);
 
     arb_printd(moment_1, 10);
-    flint_printf("\n");
+    printf("\n");
 
     arb_printd(moment_2, 10);
-    flint_printf("\n");
+    printf("\n");
 
     approximate_beta(c, d, moment_1, moment_2, prec);
 
     arb_printd(c, 10);
-    flint_printf("\n");
+    printf("\n");
 
     arb_printd(d, 10);
-    flint_printf("\n");
+    printf("\n");
+
+    arb_init(params->par_c);
+    arb_set(params->par_c, c);
+    arb_init(params->par_d);
+    arb_set(params->par_d, d);
+
+    arb_calc_refine_root_bisect(r, betaincinv, params, start, 10, prec);
+
+    printf("interval: ");
+    arf_interval_printd(r, 15);
+    printf("\n");
 
     SHOW_MEMORY_USAGE;
 
