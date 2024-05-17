@@ -115,7 +115,7 @@ int main(int argc, char **argv)
     params->par_a = alpha_vec;
     params->par_b = beta_vec;
     params->par_a_cnt = alpha_cnt;
-    params->par_prec = 1500;
+    params->par_prec = 7000;
     params->par_nm = 4;
     params->par_aexpr = 6;
     arb_init(params->par_q);
@@ -125,11 +125,11 @@ int main(int argc, char **argv)
     arf_interval_init(r);
     arf_interval_init(start);
     arf_set_ui(&start->a, 0);
-    arf_set_ui(&start->b, 1);
-    // arf_set_d(&start->b, 0.001);
+    // arf_set_ui(&start->b, 1);
+    arf_set_d(&start->b, 0.1);
     // arf_set_ui(&start->b, 10);
 
-    arb_calc_refine_root_bisect(r, NEcdfZbisect, params, start, 10, prec);
+    // arb_calc_refine_root_bisect(r, NEcdfZbisect, params, start, 10, prec);
     // arb_calc_refine_root_bisect(r, NEcdfWbisect, params, start, 10, prec);
 
     printf("interval: ");

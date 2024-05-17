@@ -20,23 +20,7 @@ int betaincinv(arb_ptr out, const arb_t inp, void *params, slong order, slong pr
         }
         else
         {
-            printf("inp:\n");
-            arb_printd(inp, 10);
-            printf("\n");
-            printf("------------------------------\n");
-            printf("c:\n");
-            arb_printd(par->par_c, 10);
-            printf("\n");
-            printf("------------------------------\n");
-            printf("d:\n");
-            arb_printd(par->par_d, 10);
-            printf("\n");
-            printf("------------------------------\n");
             arb_hypgeom_beta_lower(&(out[0]), par->par_c, par->par_d, inp, 1, par->par_prec);
-            printf("out:\n");
-            arb_printd(&(out[0]), 10);
-            printf("\n");
-            printf("------------------------------\n");
             arb_neg(q, par->par_q);
             arb_add(&(out[0]), &(out[0]), q, prec);
         }
