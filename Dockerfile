@@ -24,7 +24,7 @@ RUN wget https://www.mpfr.org/mpfr-current/mpfr-4.2.1.tar.xz \
     && make check \
     && make install
 
-RUN git clone -b beta https://github.com/flintlib/flint.git \
+RUN git clone -b main https://github.com/flintlib/flint.git \
     && cd flint \
     && ./bootstrap.sh \
     && ./configure --prefix=/usr/pento_c/ --with-gmp-lib=/usr/pento_c/lib --with-gmp-include=/usr/pento_c/include --with-mpfr-lib=/usr/pento_c/lib --with-mpfr-include=/usr/pento_c/include \

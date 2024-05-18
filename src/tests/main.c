@@ -3,12 +3,9 @@
 #include <flint/arb.h>
 #include <flint/profiler.h>
 #include <flint/arb_calc.h>
-#include <flint/arb_hypgeom.h>
 #include <pento_c/types.h>
 #include <pento_c/NEcdfZbisect.h>
 #include <pento_c/NEcdfWbisect.h>
-#include <pento_c/approximation.h>
-#include <pento_c/betaincinv.h>
 
 int main(int argc, char **argv)
 
@@ -36,7 +33,7 @@ int main(int argc, char **argv)
                                            .value_name = "",
                                            .description = ""}};
     const char *avalue = NULL, *bvalue = NULL, *tvalue = NULL, *qvalue = NULL;
-    arb_t a, b, q, moment_1, moment_2, c, d;
+    arb_t a, b, q;
     arb_ptr alpha_vec, beta_vec;
     int t = 1, alpha_cnt = 1, beta_cnt = 1;
     int prec = 200;
@@ -49,10 +46,6 @@ int main(int argc, char **argv)
     arb_init(a);
     arb_init(b);
     arb_init(q);
-    arb_init(moment_1);
-    arb_init(moment_2);
-    arb_init(c);
-    arb_init(d);
 
     // This makes sure that there are no complains regaring -wmaybe-uninitialized
     alpha_vec = _arb_vec_init(alpha_cnt);
@@ -129,36 +122,8 @@ int main(int argc, char **argv)
     arf_set_d(&start->b, 0.1);
     // arf_set_ui(&start->b, 10);
 
-    // arb_calc_refine_root_bisect(r, NEcdfZbisect, params, start, 10, prec);
+    arb_calc_refine_root_bisect(r, NEcdfZbisect, params, start, 10, prec);
     // arb_calc_refine_root_bisect(r, NEcdfWbisect, params, start, 10, prec);
-
-    printf("interval: ");
-    arf_interval_printd(r, 15);
-    printf("\n");
-
-    moment(moment_1, a, b, t + 1, 1, prec);
-    moment(moment_2, a, b, t + 1, 2, prec);
-
-    arb_printd(moment_1, 10);
-    printf("\n");
-
-    arb_printd(moment_2, 10);
-    printf("\n");
-
-    approximate_beta(c, d, moment_1, moment_2, prec);
-
-    arb_printd(c, 10);
-    printf("\n");
-
-    arb_printd(d, 10);
-    printf("\n");
-
-    arb_init(params->par_c);
-    arb_set(params->par_c, c);
-    arb_init(params->par_d);
-    arb_set(params->par_d, d);
-
-    arb_calc_refine_root_bisect(r, betaincinv, params, start, 10, prec);
 
     printf("interval: ");
     arf_interval_printd(r, 15);
@@ -169,10 +134,6 @@ int main(int argc, char **argv)
     arb_clear(a);
     arb_clear(b);
     arb_clear(q);
-    arb_clear(moment_1);
-    arb_clear(moment_2);
-    arb_clear(c);
-    arb_clear(d);
     _arb_vec_clear(alpha_vec, alpha_cnt);
     _arb_vec_clear(beta_vec, beta_cnt);
     mag_clear(rad);
